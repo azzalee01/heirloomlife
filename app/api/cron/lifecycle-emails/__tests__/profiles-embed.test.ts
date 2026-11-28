@@ -29,5 +29,7 @@ describe('lifecycle cron never emails paid wills or opted-out users', () => {
     expect(src).toMatch(/\.eq\('status', 'draft'\)/)       // paid wills (non-draft) excluded
     expect(src).toMatch(/profiles\.email_opt_out', false/) // opted-out users excluded
     expect(src).toMatch(/isPaid/)                          // paid plans skipped (logged reason 'paid')
+    expect(src).toMatch(/sender_unverified/)               // fails closed on an unverified sender
+    expect(src).toMatch(/progressWindow/)                  // 2h–48h age window (hard upper limit)
   })
 })

@@ -9,6 +9,17 @@ const FROM_ADDRESS = process.env.RESEND_FROM_ADDRESS ?? 'Heirloom Life <onboardi
 // Replies to lifecycle emails should reach a monitored inbox, not the no-reply sender.
 const LIFECYCLE_REPLY_TO = process.env.RESEND_REPLY_TO ?? 'hello@heirloomlife.com.au'
 
+/**
+ * Fail-closed sender check: the from address must be a verified heirloomlife.com.au
+ * sender. If RESEND_FROM_ADDRESS is unset (falls back to Resend's onboarding@resend.dev
+ * test domain) or isn't our domain, the lifecycle cron skips sending and logs the reason
+ * rather than blast mail from an unverified/spoofable sender.
+ */
+export function isVerifiedSender(from: string = FROM_ADDRESS): boolean {
+  const f = from.toLowerCase()
+  return f.includes('@heirloomlife.com.au') && !f.includes('resend.dev')
+}
+
 const APP_URL = (process.env.NEXT_PUBLIC_APP_URL ?? process.env.APP_URL ?? 'http://localhost:3000').replace(/\/$/, '')
 
 export async function sendResumeEmail(params: { to: string; sessionId: string }) {

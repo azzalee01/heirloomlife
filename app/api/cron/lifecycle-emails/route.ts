@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/src/lib/supabase-server'
-import { sendWelcomeEmail, sendWillAbandonmentEmail } from '@/src/lib/email'
+import { sendWelcomeEmail, sendWillAbandonmentEmail, isVerifiedSender } from '@/src/lib/email'
 import { loadWillFormData } from '@/app/will/new/_data'
 import { willStepProgress } from '@/app/will/new/_progress'
 import { willRequiresSolicitor } from '@/app/will/new/_complexity'
 import { unsubscribeUrl } from '@/src/lib/unsubscribe'
+import { progressWindow, isDraftAgeEligible } from './_window'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
@@ -45,6 +46,10 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
   const dryRun = new URL(req.url).searchParams.get('dryRun') === '1'
+  const now = Date.now()
+  // Fail closed: if the from address isn't a verified heirloomlife.com.au sender
+  // (e.g. RESEND_FROM_ADDRESS unset → Resend's test domain), send nothing.
+  const senderOk = isVerifiedSender()
 
   const logs: LogRow[] = []
   let sent = 0
@@ -68,6 +73,7 @@ export async function GET(req: Request) {
   for (const p of welcomeEligible) {
     if (!p.email) { logs.push({ user_id: p.id, email_type: 'welcome', variant: null, status: 'skipped', reason: 'no_email' }); skipped++; continue }
     if (!WELCOME_ENABLED) { logs.push({ user_id: p.id, email_type: 'welcome', variant: null, status: 'skipped', reason: 'welcome_disabled' }); skipped++; continue }
+    if (!senderOk) { logs.push({ user_id: p.id, email_type: 'welcome', variant: null, status: 'skipped', reason: 'sender_unverified' }); skipped++; continue }
     if (dryRun) {
       console.log(`[lifecycle][dryRun] welcome → ${p.email}`)
       logs.push({ user_id: p.id, email_type: 'welcome', variant: 'standard', status: 'dry_run', reason: 'ok' })
@@ -78,18 +84,18 @@ export async function GET(req: Request) {
     sent++
   }
 
-  // ── Step 2: progress reminder — draft wills last saved 2h–14d ago, opted-in, unpaid, once. ──
-  const staleBefore = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString()
-  const staleAfter = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString()
+  // ── Step 2: progress reminder — draft wills last saved 2h–48h ago, opted-in, unpaid, once.
+  // Hard upper age limit: never email a draft older than 48h (e.g. one last saved in June).
+  const { after, before } = progressWindow(now)
   const { data: draftsRaw } = await supabaseAdmin
     .from('wills')
     .select('id, user_id, updated_at, profiles!wills_user_id_fkey!inner(email, full_name, email_opt_out, plan, plan_status)')
     .eq('status', 'draft')
-    .lt('updated_at', staleBefore)
-    .gt('updated_at', staleAfter)
+    .lt('updated_at', before)
+    .gt('updated_at', after)
     .eq('profiles.email_opt_out', false)
 
-  type DraftRow = { id: string; user_id: string; profiles: { email: string | null; full_name: string | null; plan: string | null; plan_status: string | null } }
+  type DraftRow = { id: string; user_id: string; updated_at: string; profiles: { email: string | null; full_name: string | null; plan: string | null; plan_status: string | null } }
   const drafts = (draftsRaw ?? []) as unknown as DraftRow[]
 
   const draftUserIds = drafts.map((d) => d.user_id)
@@ -100,9 +106,13 @@ export async function GET(req: Request) {
 
   for (const d of drafts) {
     const prof = d.profiles
+    // Belt-and-braces age guard (the query already bounds this): never nudge a draft
+    // outside the 2h–48h window.
+    if (!isDraftAgeEligible(Date.parse(d.updated_at), now)) { logs.push({ user_id: d.user_id, email_type: 'progress', variant: null, status: 'skipped', reason: 'too_old', will_id: d.id }); skipped++; continue }
     if (progressedSet.has(d.user_id)) { logs.push({ user_id: d.user_id, email_type: 'progress', variant: null, status: 'skipped', reason: 'already_sent', will_id: d.id }); skipped++; continue }
     if (isPaid(prof)) { logs.push({ user_id: d.user_id, email_type: 'progress', variant: null, status: 'skipped', reason: 'paid', will_id: d.id }); skipped++; continue }
     if (!prof.email) { logs.push({ user_id: d.user_id, email_type: 'progress', variant: null, status: 'skipped', reason: 'no_email', will_id: d.id }); skipped++; continue }
+    if (!senderOk) { logs.push({ user_id: d.user_id, email_type: 'progress', variant: null, status: 'skipped', reason: 'sender_unverified', will_id: d.id }); skipped++; continue }
 
     const { formData } = await loadWillFormData(supabaseAdmin, d.user_id, d.id)
     const progress = willStepProgress(formData)
