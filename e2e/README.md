@@ -34,5 +34,5 @@ branch/local/read-only role). Commit the regenerated `db-contract.generated.ts`.
 - The authenticated wizard **walk** and the **DB-level** section-4 assertions
   (clause status = `production`, `minor_vesting_age` matches the Will text, needs_review
   flags) run only in Playwright against the test branch, not in the offline suite.
-- The cron dry-run needs a `?dryRun=1` guard added to `/api/cron/will-abandonment` (TODO)
-  so the smoke can ping it without sending email.
+- The lifecycle cron (`/api/cron/lifecycle-emails`) honours `?dryRun=1` (logs recipients,
+  sends nothing); the smoke script pings it when `SMOKE_RUN_CRON=1` + `CRON_SECRET` are set.

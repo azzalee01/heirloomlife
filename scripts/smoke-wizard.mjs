@@ -46,13 +46,14 @@ await check('health/wizard dry-run', async () => {
 })
 
 if (process.env.SMOKE_RUN_CRON === '1' && process.env.CRON_SECRET) {
-  await check('cron/will-abandonment dry-run', async () => {
-    // Requires the cron to honour ?dryRun=1 (skip email send). Scaffolded — see README.
-    const res = await fetch(`${base.replace(/\/$/, '')}/api/cron/will-abandonment?dryRun=1`, {
+  await check('cron/lifecycle-emails dry-run', async () => {
+    // ?dryRun=1 logs who would be emailed and sends nothing (safe against any env).
+    const res = await fetch(`${base.replace(/\/$/, '')}/api/cron/lifecycle-emails?dryRun=1`, {
       headers: { authorization: `Bearer ${process.env.CRON_SECRET}` },
     })
     if (res.status !== 200) throw new Error(`status ${res.status}`)
-    return 'reachable'
+    const body = await res.json().catch(() => ({}))
+    return `dryRun eligible=${body.eligible ?? '?'} skipped=${body.skipped ?? '?'}`
   })
 }
 

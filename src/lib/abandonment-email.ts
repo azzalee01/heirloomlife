@@ -14,18 +14,30 @@ export function renderWillAbandonmentEmail(params: {
   finishUrl: string
   unsubscribeUrl: string
   priceLabel?: string
+  /** When true, the estate needs a solicitor — point at a review request, never the pay button. */
+  requiresSolicitor?: boolean
+  /** mailto/URL for requesting a solicitor review (used when requiresSolicitor). */
+  solicitorReviewUrl?: string
 }): { subject: string; html: string } {
-  const { firstName, progress, finishUrl, unsubscribeUrl, priceLabel = WILL_PRICE_LABEL } = params
+  const {
+    firstName, progress, finishUrl, unsubscribeUrl, priceLabel = WILL_PRICE_LABEL,
+    requiresSolicitor = false,
+    solicitorReviewUrl = 'mailto:hello@heirloomlife.com.au?subject=Solicitor%20review%20request',
+  } = params
   const n = progress.remainingCount
   const greeting = firstName ? `Hi ${firstName},` : 'Hi,'
 
-  const subject = progress.done
-    ? 'Your Will is ready to finish — Heirloom Life'
-    : `Your Will is ${n} step${n === 1 ? '' : 's'} from done — Heirloom Life`
+  const subject = requiresSolicitor
+    ? 'Your Will needs a solicitor review — Heirloom Life'
+    : progress.done
+      ? 'Your Will is ready to finish — Heirloom Life'
+      : `Your Will is ${n} step${n === 1 ? '' : 's'} from done — Heirloom Life`
 
-  const intro = progress.done
-    ? "You've completed every step of your Will — it's ready to finish and download."
-    : `You're ${progress.completedCount} of ${progress.steps.length} steps through your Will, with about ${progress.remainingMinutes} minutes left. Your answers are saved — here's what remains:`
+  const intro = requiresSolicitor
+    ? "You're part-way through your Will, and based on what you've told us (for example an asset held by a trust, company or SMSF) your estate needs a solicitor to prepare it. Here's your progress so far:"
+    : progress.done
+      ? "You've completed every step of your Will — it's ready to finish and download."
+      : `You're ${progress.completedCount} of ${progress.steps.length} steps through your Will, with about ${progress.remainingMinutes} minutes left. Your answers are saved — here's what remains:`
 
   const rows = progress.steps
     .map((s) => {
@@ -42,6 +54,15 @@ export function renderWillAbandonmentEmail(params: {
     })
     .join('')
 
+  const buttonStyle = 'display:inline-block;padding:12px 24px;background:rgba(42,180,174,0.1);border:1px solid rgba(42,180,174,0.35);color:#163E3B;font-size:14px;font-weight:600;text-decoration:none;'
+  // Flagged estates point at a solicitor review and never show a price / pay button.
+  const cta = requiresSolicitor
+    ? `<a href="${solicitorReviewUrl}" style="${buttonStyle}">Request a solicitor review</a>`
+    : `<a href="${finishUrl}" style="${buttonStyle}">Finish my Will</a>`
+  const info = requiresSolicitor
+    ? "Because your estate needs a solicitor, we'll prepare your Will with one rather than issue it automatically — we won't charge you to finish online."
+    : `Your Will is ${priceLabel}. Every Will is checked against a solicitor-written checklist before it's issued.`
+
   const html = `
     <div style="font-family:-apple-system,'DM Sans',sans-serif;max-width:480px;margin:0 auto;padding:32px 24px;">
       <p style="font-family:Georgia,serif;font-style:italic;color:#2AB4AE;font-size:20px;margin:0 0 24px;">Heirloom</p>
@@ -50,9 +71,9 @@ export function renderWillAbandonmentEmail(params: {
       <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin:0 0 24px;">
         ${rows}
       </table>
-      <a href="${finishUrl}" style="display:inline-block;padding:12px 24px;background:rgba(42,180,174,0.1);border:1px solid rgba(42,180,174,0.35);color:#163E3B;font-size:14px;font-weight:600;text-decoration:none;">Finish my Will</a>
+      ${cta}
       <p style="margin:24px 0 0;color:#0E1310;font-size:13px;line-height:1.6;">
-        Your Will is ${priceLabel}. Every Will is checked against a solicitor-written checklist before it's issued.
+        ${info}
       </p>
       <p style="margin:28px 0 0;color:#8A8D87;font-size:12px;line-height:1.5;">
         Heirloom Life Pty Ltd &middot; Sydney, NSW &middot; <a href="mailto:hello@heirloomlife.com.au" style="color:#8A8D87;">hello@heirloomlife.com.au</a><br/>

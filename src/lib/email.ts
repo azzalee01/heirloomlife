@@ -1,10 +1,13 @@
 import { Resend } from 'resend'
 import { renderWillAbandonmentEmail } from './abandonment-email'
+import { renderWelcomeEmail } from './welcome-email'
 import type { WillProgress } from '@/app/will/new/_progress'
 
 const resend = new Resend(process.env.RESEND_API_KEY)
 
 const FROM_ADDRESS = process.env.RESEND_FROM_ADDRESS ?? 'Heirloom Life <onboarding@resend.dev>'
+// Replies to lifecycle emails should reach a monitored inbox, not the no-reply sender.
+const LIFECYCLE_REPLY_TO = process.env.RESEND_REPLY_TO ?? 'hello@heirloomlife.com.au'
 
 const APP_URL = (process.env.NEXT_PUBLIC_APP_URL ?? process.env.APP_URL ?? 'http://localhost:3000').replace(/\/$/, '')
 
@@ -237,13 +240,32 @@ export async function sendWillAbandonmentEmail(params: {
   progress: WillProgress
   finishUrl: string
   unsubscribeUrl: string
+  requiresSolicitor?: boolean
+  solicitorReviewUrl?: string
 }) {
-  const { to, firstName, progress, finishUrl, unsubscribeUrl } = params
-  const { subject, html } = renderWillAbandonmentEmail({ firstName, progress, finishUrl, unsubscribeUrl })
+  const { to, firstName, progress, finishUrl, unsubscribeUrl, requiresSolicitor, solicitorReviewUrl } = params
+  const { subject, html } = renderWillAbandonmentEmail({ firstName, progress, finishUrl, unsubscribeUrl, requiresSolicitor, solicitorReviewUrl })
   try {
-    await resend.emails.send({ from: FROM_ADDRESS, to, subject, html })
+    await resend.emails.send({ from: FROM_ADDRESS, to, replyTo: LIFECYCLE_REPLY_TO, subject, html })
   } catch (err) {
     console.error(`Failed to send abandonment email to ${to}:`, err)
+  }
+}
+
+// Step 1 of the lifecycle: the founder welcome, sent after signup. Gating (opt-out,
+// dedup, LIFECYCLE_WELCOME_ENABLED) lives in the cron, not here.
+export async function sendWelcomeEmail(params: {
+  to: string
+  firstName: string | null
+  finishUrl: string
+  unsubscribeUrl: string
+}) {
+  const { to, firstName, finishUrl, unsubscribeUrl } = params
+  const { subject, html } = renderWelcomeEmail({ firstName, finishUrl, unsubscribeUrl })
+  try {
+    await resend.emails.send({ from: FROM_ADDRESS, to, replyTo: LIFECYCLE_REPLY_TO, subject, html })
+  } catch (err) {
+    console.error(`Failed to send welcome email to ${to}:`, err)
   }
 }
 

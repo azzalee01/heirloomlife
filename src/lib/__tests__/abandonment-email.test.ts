@@ -91,4 +91,22 @@ describe('renderWillAbandonmentEmail — progress based', () => {
     const { html } = renderWillAbandonmentEmail({ ...base, firstName: null, progress: mkProgress(0) })
     expect(html).toContain('Hi,')
   })
+
+  it('SOLICITOR_REQUIRED variant points at a solicitor review and never a pay button', () => {
+    const reviewUrl = 'mailto:hello@heirloomlife.com.au?subject=Solicitor%20review%20request'
+    const { subject, html } = renderWillAbandonmentEmail({
+      ...base, progress: mkProgress(3), requiresSolicitor: true, solicitorReviewUrl: reviewUrl,
+    })
+    expect(subject).toBe('Your Will needs a solicitor review — Heirloom Life')
+    expect(html).toContain('>Request a solicitor review<')
+    expect(html).toContain(`href="${reviewUrl}"`)
+    // Never the pay button / price.
+    expect(html).not.toContain('>Finish my Will<')
+    expect(html).not.toContain('$149')
+    expect(html).toContain("won't charge you")
+    // still progress-aware + compliant footer
+    expect(html).toContain('Executors')
+    expect(html).toContain('Heirloom Life Pty Ltd')
+    expect(html).toContain(unsubscribeUrl)
+  })
 })
