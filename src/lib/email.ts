@@ -1,5 +1,6 @@
 import { Resend } from 'resend'
 import { renderWillAbandonmentEmail } from './abandonment-email'
+import type { WillProgress } from '@/app/will/new/_progress'
 
 const resend = new Resend(process.env.RESEND_API_KEY)
 
@@ -233,16 +234,12 @@ ${button}
 export async function sendWillAbandonmentEmail(params: {
   to: string
   firstName: string | null
-  kind: 'nudge' | 'ready'
+  progress: WillProgress
+  finishUrl: string
   unsubscribeUrl: string
 }) {
-  const { to, firstName, kind, unsubscribeUrl } = params
-  const { subject, html } = renderWillAbandonmentEmail({
-    firstName,
-    kind,
-    dashboardUrl: `${APP_URL}/dashboard`,
-    unsubscribeUrl,
-  })
+  const { to, firstName, progress, finishUrl, unsubscribeUrl } = params
+  const { subject, html } = renderWillAbandonmentEmail({ firstName, progress, finishUrl, unsubscribeUrl })
   try {
     await resend.emails.send({ from: FROM_ADDRESS, to, subject, html })
   } catch (err) {
