@@ -6,7 +6,7 @@ import { join } from 'node:path'
 // (wills_user_id_fkey + wills_solicitor_id_fkey), so any bare wills→profiles
 // embed is ambiguous and fails at runtime. Every such embed must name the FK.
 const FILES = [
-  'app/api/cron/will-abandonment/route.ts',
+  'app/api/cron/lifecycle-emails/route.ts',
   'app/admin/wills/page.tsx',
   'app/admin/wills/[willId]/page.tsx',
   'app/admin/wills/_actions.ts',
@@ -23,10 +23,13 @@ describe('wills→profiles embeds are disambiguated (PGRST201 guard)', () => {
   }
 })
 
-describe('abandonment cron never emails paid wills or opted-out users', () => {
-  it('filters status=draft (paid never) and excludes email_opt_out', () => {
-    const src = readFileSync(join(process.cwd(), 'app/api/cron/will-abandonment/route.ts'), 'utf8')
+describe('lifecycle cron never emails paid wills or opted-out users', () => {
+  it('filters status=draft, excludes email_opt_out, and skips paid plans', () => {
+    const src = readFileSync(join(process.cwd(), 'app/api/cron/lifecycle-emails/route.ts'), 'utf8')
     expect(src).toMatch(/\.eq\('status', 'draft'\)/)       // paid wills (non-draft) excluded
     expect(src).toMatch(/profiles\.email_opt_out', false/) // opted-out users excluded
+    expect(src).toMatch(/isPaid/)                          // paid plans skipped (logged reason 'paid')
+    expect(src).toMatch(/sender_unverified/)               // fails closed on an unverified sender
+    expect(src).toMatch(/progressWindow/)                  // 2h–48h age window (hard upper limit)
   })
 })
