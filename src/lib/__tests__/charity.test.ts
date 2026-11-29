@@ -4,6 +4,7 @@ import {
   isCharitySupporterEligible,
   contributionAmountCents,
   DEFAULT_CONTRIBUTION_CENTS,
+  MIN_CHARITY_GIFT_PERCENT,
   type CharityPartnerRules,
 } from '../charity'
 
@@ -49,21 +50,42 @@ describe('isCharityAttributable', () => {
 
 describe('isCharitySupporterEligible', () => {
   const base = { partner: partner(), nowMs: NOW, usedCount: 5 }
+  const gift = (charityPartnerId: string | null, percentage: number) => ({ charityPartnerId, percentage })
 
-  it('attributed + gift to that charity present → eligible', () => {
-    expect(isCharitySupporterEligible({ ...base, willCharityPartnerId: PID, giftCharityPartnerIds: [PID] })).toBe(true)
+  // The four cases from the pricing spec (A$149 standard vs A$99 supporter):
+  it('0% gift to the attributed charity → NOT eligible (stays A$149)', () => {
+    expect(isCharitySupporterEligible({ ...base, willCharityPartnerId: PID, gifts: [gift(PID, 0)] })).toBe(false)
   })
-  it('attributed but the charity gift was removed → NOT eligible', () => {
-    expect(isCharitySupporterEligible({ ...base, willCharityPartnerId: PID, giftCharityPartnerIds: [null, 'other-charity'] })).toBe(false)
+  it('1% gift to the attributed charity → eligible (A$99)', () => {
+    expect(isCharitySupporterEligible({ ...base, willCharityPartnerId: PID, gifts: [gift(PID, 1)] })).toBe(true)
   })
-  it('not attributed → NOT eligible even if a charity gift exists', () => {
-    expect(isCharitySupporterEligible({ ...base, willCharityPartnerId: null, giftCharityPartnerIds: [PID] })).toBe(false)
+  it('no gift to the attributed charity → NOT eligible (A$149)', () => {
+    expect(isCharitySupporterEligible({ ...base, willCharityPartnerId: PID, gifts: [] })).toBe(false)
   })
-  it('attributed + gift present but charity expired → NOT eligible', () => {
-    expect(isCharitySupporterEligible({ ...base, partner: partner({ pilot_ends_at: '2026-11-15T00:00:00Z' }), willCharityPartnerId: PID, giftCharityPartnerIds: [PID] })).toBe(false)
+  it('a gift to a DIFFERENT charity → NOT eligible (A$149)', () => {
+    expect(isCharitySupporterEligible({ ...base, willCharityPartnerId: PID, gifts: [gift('other-charity', 50)] })).toBe(false)
   })
-  it('attributed + gift present but over cap → NOT eligible', () => {
-    expect(isCharitySupporterEligible({ ...base, partner: partner({ pilot_cap: 5 }), usedCount: 5, willCharityPartnerId: PID, giftCharityPartnerIds: [PID] })).toBe(false)
+
+  it('gift exactly at the minimum threshold → eligible', () => {
+    expect(isCharitySupporterEligible({ ...base, willCharityPartnerId: PID, gifts: [gift(PID, MIN_CHARITY_GIFT_PERCENT)] })).toBe(true)
+  })
+  it('gift just below the minimum threshold → NOT eligible', () => {
+    expect(isCharitySupporterEligible({ ...base, willCharityPartnerId: PID, gifts: [gift(PID, MIN_CHARITY_GIFT_PERCENT - 0.01)] })).toBe(false)
+  })
+  it('qualifying gift to the attributed charity alongside a 0% gift to another → eligible', () => {
+    expect(isCharitySupporterEligible({ ...base, willCharityPartnerId: PID, gifts: [gift('other-charity', 0), gift(PID, 25)] })).toBe(true)
+  })
+  it('a manually-entered charity (null partner id) with a share → NOT eligible', () => {
+    expect(isCharitySupporterEligible({ ...base, willCharityPartnerId: PID, gifts: [gift(null, 100)] })).toBe(false)
+  })
+  it('not attributed → NOT eligible even with a qualifying charity gift', () => {
+    expect(isCharitySupporterEligible({ ...base, willCharityPartnerId: null, gifts: [gift(PID, 50)] })).toBe(false)
+  })
+  it('qualifying gift but charity expired → NOT eligible', () => {
+    expect(isCharitySupporterEligible({ ...base, partner: partner({ pilot_ends_at: '2026-11-15T00:00:00Z' }), willCharityPartnerId: PID, gifts: [gift(PID, 50)] })).toBe(false)
+  })
+  it('qualifying gift but over cap → NOT eligible', () => {
+    expect(isCharitySupporterEligible({ ...base, partner: partner({ pilot_cap: 5 }), usedCount: 5, willCharityPartnerId: PID, gifts: [gift(PID, 50)] })).toBe(false)
   })
 })
 

@@ -12,7 +12,11 @@ export async function resolveCharitySupporterEligible(formData: WillFormData): P
   const attributedId = formData.charityPartnerId ?? null
   if (!attributedId) return false
 
-  const giftCharityIds = formData.beneficiariesData.charities.map((c) => c.charityPartnerId)
+  // Parse each charity gift's share. Blank/unparseable → 0, so a 0% "gift" can't qualify.
+  const gifts = formData.beneficiariesData.charities.map((c) => ({
+    charityPartnerId: c.charityPartnerId,
+    percentage: parseFloat(c.percentage) || 0,
+  }))
   const { data: partner } = await supabaseAdmin
     .from('charity_partners')
     .select('active, pilot_starts_at, pilot_ends_at, pilot_cap, fee_per_referral_cents')
@@ -26,7 +30,7 @@ export async function resolveCharitySupporterEligible(formData: WillFormData): P
 
   return isCharitySupporterEligible({
     willCharityPartnerId: attributedId,
-    giftCharityPartnerIds: giftCharityIds,
+    gifts,
     partner,
     nowMs: Date.now(),
     usedCount: count ?? 0,

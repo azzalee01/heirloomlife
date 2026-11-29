@@ -17,6 +17,21 @@ export interface CharityPartnerRules {
 export const DEFAULT_CONTRIBUTION_CENTS = 1000
 
 /**
+ * Minimum share of the estate that must be gifted to the attributed charity for the
+ * $99 supporter price to apply. A $0 / 0% "gift" does not count — the supporter must
+ * actually leave something to the charity. Single source of truth for the threshold.
+ */
+export const MIN_CHARITY_GIFT_PERCENT = 1
+
+/** A saved organisation beneficiary (charity) gift on the Will. */
+export interface CharityGift {
+  /** charity_partners.id this gift is linked to, or null for a manually-entered charity. */
+  charityPartnerId: string | null
+  /** Percentage share of the residuary estate (0 when blank/unset). */
+  percentage: number
+}
+
+/**
  * A charity can attribute a Will (and unlock the supporter price) only while it is active,
  * within its pilot window, and under its pilot cap. Unknown/null partners are never
  * attributable (callers fall back to the normal flow with no error).
@@ -35,20 +50,25 @@ export function isCharityAttributable(
 
 /**
  * The $99 supporter price applies only when the Will is attributed to a charity AND the
- * saved Will actually includes a gift to that same charity AND the charity is still
- * attributable. Used identically by the paywall (display) and checkout (the money gate).
+ * saved Will actually includes a gift of at least MIN_CHARITY_GIFT_PERCENT to that same
+ * charity AND the charity is still attributable. A 0% gift (or a gift to a different
+ * charity) does NOT qualify. Used identically by the paywall (display) and checkout (the
+ * money gate) via resolveCharitySupporterEligible, so the two can never drift.
  */
 export function isCharitySupporterEligible(input: {
   willCharityPartnerId: string | null | undefined
-  /** charity_partner_id values on the Will's saved organisation beneficiaries. */
-  giftCharityPartnerIds: (string | null)[]
+  /** The Will's saved organisation beneficiaries (charity gifts) with their shares. */
+  gifts: CharityGift[]
   partner: CharityPartnerRules | null | undefined
   nowMs: number
   usedCount: number
 }): boolean {
-  const { willCharityPartnerId, giftCharityPartnerIds, partner, nowMs, usedCount } = input
+  const { willCharityPartnerId, gifts, partner, nowMs, usedCount } = input
   if (!willCharityPartnerId) return false
-  if (!giftCharityPartnerIds.includes(willCharityPartnerId)) return false
+  const hasQualifyingGift = gifts.some(
+    (g) => g.charityPartnerId === willCharityPartnerId && g.percentage >= MIN_CHARITY_GIFT_PERCENT,
+  )
+  if (!hasQualifyingGift) return false
   return isCharityAttributable(partner, nowMs, usedCount)
 }
 
