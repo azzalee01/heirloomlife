@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { BeneficiariesData, PersonBeneficiary, CharityBeneficiary, TriageFlags } from '../_types'
 import { listActivePartners, type ActivePartner } from '../_partner-actions'
 import TriageFlag from './TriageFlag'
@@ -181,13 +181,15 @@ interface Props {
   onTriageFlagsChange: (flags: TriageFlags) => void
   extractedFields?: Set<string>
   fieldErrors?: Record<string, string>
+  /** Set when the Will was started via /start?charity — restricts the picker to that one. */
+  attributedCharityId?: string | null
 }
 
 function FieldError({ msg }: { msg?: string }) {
   return msg ? <p className="mt-1 text-xs text-red-600">{msg}</p> : null
 }
 
-export default function StepBeneficiaries({ data, onChange, triageFlags, onTriageFlagsChange, extractedFields, fieldErrors }: Props) {
+export default function StepBeneficiaries({ data, onChange, triageFlags, onTriageFlagsChange, extractedFields, fieldErrors, attributedCharityId }: Props) {
   const fe = fieldErrors ?? {}
   const hasExtracted = extractedFields && extractedFields.has('beneficiariesData.people')
   const total = totalAllocated(data)
@@ -198,13 +200,34 @@ export default function StepBeneficiaries({ data, onChange, triageFlags, onTriag
   // Rows the user has explicitly switched to manual entry (keyed by charity id).
   const [manualRows, setManualRows] = useState<Record<string, boolean>>({})
 
+  const preselectedRef = useRef(false)
+
   useEffect(() => {
     let active = true
-    listActivePartners()
+    // Attributed Wills see only their charity in the picker (no competitors listed).
+    listActivePartners(attributedCharityId ?? undefined)
       .then((p) => { if (active) setPartners(p) })
       .finally(() => { if (active) setPartnersLoading(false) })
     return () => { active = false }
-  }, [])
+  }, [attributedCharityId])
+
+  // Pre-select the attributed charity once (a removable charity row linked to it). If the
+  // user removes it they forgo the supporter price; we don't re-add it in-session.
+  useEffect(() => {
+    if (!attributedCharityId || partnersLoading || preselectedRef.current) return
+    const partner = partners.find((p) => p.id === attributedCharityId)
+    if (!partner) return
+    preselectedRef.current = true
+    if (data.charities.some((c) => c.charityPartnerId === attributedCharityId)) return
+    onChange({
+      ...data,
+      charities: [
+        ...data.charities,
+        { id: crypto.randomUUID(), name: partner.name, abn: partner.abn, percentage: '', substituteBeneficiary: '', charityPartnerId: attributedCharityId },
+      ],
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [attributedCharityId, partnersLoading, partners])
 
   function updatePerson(id: string, updates: Partial<PersonBeneficiary>) {
     onChange({ ...data, people: data.people.map((p) => (p.id === id ? { ...p, ...updates } : p)) })

@@ -6,6 +6,7 @@ import type { WillFormData } from '@/app/will/new/_types'
 import { splitFullName } from '@/app/will/new/_types'
 import { EMPTY_WILL_FORM_DATA } from '@/app/will/new/_data'
 import { setPartnerCodeCookie } from '@/app/actions/partner'
+import { storeCharityReferral } from '@/app/actions/charity'
 
 const UploadWillModal = dynamic(() => import('@/components/UploadWillModal'), { ssr: false })
 
@@ -121,20 +122,29 @@ interface Props {
   isAuthenticated: boolean
   autoOpenUpload?: boolean
   partnerCode?: string | null
+  charityCode?: string | null
 }
 
-export default function StartPageClient({ serverFormData, isAuthenticated, autoOpenUpload, partnerCode }: Props) {
+export default function StartPageClient({ serverFormData, isAuthenticated, autoOpenUpload, partnerCode, charityCode }: Props) {
   const [showUploadModal, setShowUploadModal] = useState(autoOpenUpload ?? false)
   const [uploadMode, setUploadMode] = useState(false)
   const [formData, setFormData] = useState<WillFormData>(serverFormData)
   const [extractedFields, setExtractedFields] = useState<Set<string>>(new Set())
   const [wizardKey, setWizardKey] = useState('initial')
   const [discountApplied, setDiscountApplied] = useState(false)
+  const [charityName, setCharityName] = useState<string | null>(null)
 
   useEffect(() => {
     if (!partnerCode) return
     setPartnerCodeCookie(partnerCode).then(() => setDiscountApplied(true))
   }, [partnerCode])
+
+  // Charity supporter attribution: unknown/inactive/expired/over-cap codes resolve to
+  // null and we show nothing (silent fallback to the normal flow).
+  useEffect(() => {
+    if (!charityCode) return
+    storeCharityReferral(charityCode).then((r) => { if (r) setCharityName(r.name) })
+  }, [charityCode])
 
   function handleUploadComplete(result: { extractedData: Record<string, unknown>; extractedFields: string[] }) {
     const base = serverFormData.willId ? serverFormData : { ...EMPTY_WILL_FORM_DATA }
@@ -162,6 +172,23 @@ export default function StartPageClient({ serverFormData, isAuthenticated, autoO
           fontWeight: 500,
         }}>
           Your partner discount has been applied. You&apos;ll save $40 at checkout.
+        </div>
+      )}
+
+      {/* Charity supporter banner — neutral; never shows the price or the private amount */}
+      {charityName && (
+        <div style={{
+          background: 'var(--teal-pale, #e6f7f5)',
+          border: '1px solid var(--teal-mid, #5bbfb5)',
+          borderRadius: 8,
+          padding: '.75rem 1.25rem',
+          marginBottom: '1.5rem',
+          textAlign: 'center',
+          fontSize: '.9rem',
+          color: 'var(--teal-deep)',
+          fontWeight: 500,
+        }}>
+          You&apos;re writing your Will in support of {charityName}.
         </div>
       )}
 

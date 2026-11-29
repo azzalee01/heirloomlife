@@ -13,12 +13,15 @@ export interface ActivePartner {
 // Read via service role (charity_partners has no user-facing RLS); only the
 // public-safe fields are returned. ABN comes straight from the verified record —
 // it is never hardcoded or typed by the customer for a partner gift.
-export async function listActivePartners(): Promise<ActivePartner[]> {
-  const { data, error } = await supabaseAdmin
+// When onlyId is given (the Will was started via /start?charity), the picker is restricted
+// to that single attributed charity — no competitor charities are listed.
+export async function listActivePartners(onlyId?: string | null): Promise<ActivePartner[]> {
+  let query = supabaseAdmin
     .from('charity_partners')
     .select('id, name, abn, logo_url')
     .eq('active', true)
-    .order('name')
+  if (onlyId) query = query.eq('id', onlyId)
+  const { data, error } = await query.order('name')
   if (error) {
     console.error('[listActivePartners] failed', error.message)
     return []

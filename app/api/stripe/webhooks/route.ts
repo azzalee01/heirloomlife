@@ -3,6 +3,7 @@ import Stripe from 'stripe'
 import { getStripe, isProduct, subscriptionPeriodEnd } from '@/src/lib/stripe'
 import { supabaseAdmin } from '@/src/lib/supabase-server'
 import { sendPurchaseConfirmationEmail, sendRewitnessingConfirmationEmail } from '@/src/lib/email'
+import { contributionAmountCents } from '@/src/lib/charity'
 import { sendMetaPurchase } from '@/src/lib/analytics/meta-capi'
 import type { Attribution } from '@/src/lib/analytics/utm'
 
@@ -246,6 +247,34 @@ export async function POST(request: NextRequest) {
           }
         }
 
+        // PRIVATE charity contribution ledger — only for supporter-priced Wills. Idempotent
+        // on the Will (one row per paid Will), so webhook retries never double-book.
+        const charityPartnerId = session.metadata?.charity_partner_id
+        const charityWillId = session.metadata?.will_id
+        if (product === 'will' && charityPartnerId && charityWillId) {
+          const { data: cp } = await supabaseAdmin
+            .from('charity_partners')
+            .select('fee_per_referral_cents')
+            .eq('id', charityPartnerId)
+            .maybeSingle()
+          const pi = typeof session.payment_intent === 'string' ? session.payment_intent : session.payment_intent?.id ?? null
+          const { error: contribErr } = await supabaseAdmin.from('charity_contributions').upsert(
+            {
+              will_id: charityWillId,
+              charity_partner_id: charityPartnerId,
+              amount_cents: contributionAmountCents(cp),
+              status: 'owed',
+              stripe_session_id: session.id,
+              stripe_payment_intent: pi,
+            },
+            { onConflict: 'will_id', ignoreDuplicates: true },
+          )
+          // Non-fatal: a missing ledger row is reconcilable; never fail a payment over it.
+          if (contribErr) {
+            console.error('[webhook] charity_contributions upsert failed (non-fatal)', { eventId: event.id, willId: charityWillId, error: contribErr.message })
+          }
+        }
+
         // Mark couple discount code as used if one was applied at checkout
         const usedCoupleCode = session.metadata?.couple_code
         if (usedCoupleCode) {
@@ -383,7 +412,8 @@ export async function POST(request: NextRequest) {
         const charge = event.data.object as Stripe.Charge
         const pi = typeof charge.payment_intent === 'string' ? charge.payment_intent : charge.payment_intent?.id ?? null
         if (pi) {
-          const status = charge.amount_refunded >= charge.amount ? 'refunded' : 'partially_refunded'
+          const fullyRefunded = charge.amount_refunded >= charge.amount
+          const status = fullyRefunded ? 'refunded' : 'partially_refunded'
           const { error } = await supabaseAdmin
             .from('payments')
             .update({ amount_refunded: charge.amount_refunded, status })
@@ -391,6 +421,16 @@ export async function POST(request: NextRequest) {
           if (error) {
             console.error('[webhook] charge.refunded ledger update failed', { eventId: event.id, error: error.message })
             return fail(event.id)
+          }
+          // Reverse the charity contribution on a full refund (idempotent — already-reversed
+          // rows are skipped). We don't owe the charity for a refunded Will.
+          if (fullyRefunded) {
+            const { error: revErr } = await supabaseAdmin
+              .from('charity_contributions')
+              .update({ status: 'reversed', reversed_at: new Date().toISOString() })
+              .eq('stripe_payment_intent', pi)
+              .neq('status', 'reversed')
+            if (revErr) console.error('[webhook] charity_contributions reverse failed (non-fatal)', { eventId: event.id, error: revErr.message })
           }
         }
         break

@@ -1,0 +1,34 @@
+import { supabaseAdmin } from './supabase-server'
+import { isCharitySupporterEligible } from './charity'
+import type { WillFormData } from '@/app/will/new/_types'
+
+/**
+ * Server-trusted charity supporter eligibility for a saved Will: true when the Will is
+ * attributed to a charity, the saved Will includes a gift to that same charity, and the
+ * charity is still active / within its pilot window / under its cap. Used by BOTH the
+ * paywall (to show $99) and checkout (the money gate) so they can never disagree.
+ */
+export async function resolveCharitySupporterEligible(formData: WillFormData): Promise<boolean> {
+  const attributedId = formData.charityPartnerId ?? null
+  if (!attributedId) return false
+
+  const giftCharityIds = formData.beneficiariesData.charities.map((c) => c.charityPartnerId)
+  const { data: partner } = await supabaseAdmin
+    .from('charity_partners')
+    .select('active, pilot_starts_at, pilot_ends_at, pilot_cap, fee_per_referral_cents')
+    .eq('id', attributedId)
+    .maybeSingle()
+  const { count } = await supabaseAdmin
+    .from('charity_contributions')
+    .select('id', { count: 'exact', head: true })
+    .eq('charity_partner_id', attributedId)
+    .neq('status', 'reversed')
+
+  return isCharitySupporterEligible({
+    willCharityPartnerId: attributedId,
+    giftCharityPartnerIds: giftCharityIds,
+    partner,
+    nowMs: Date.now(),
+    usedCount: count ?? 0,
+  })
+}

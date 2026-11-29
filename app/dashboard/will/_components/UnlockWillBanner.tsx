@@ -2,7 +2,7 @@
 
 import WillOffer from '@/components/checkout/WillOffer'
 
-export default function UnlockWillBanner() {
+export default function UnlockWillBanner({ charityPrice }: { charityPrice?: number | null } = {}) {
   return (
     <div className="bg-white border border-[var(--line)] overflow-hidden">
       <div className="h-[3px] w-full" style={{ backgroundColor: 'var(--teal)' }} />
@@ -15,7 +15,7 @@ export default function UnlockWillBanner() {
             Your Will is ready. Unlock it to download your document and sign it.
           </p>
         </div>
-        <WillOffer />
+        <WillOffer charityPrice={charityPrice} />
       </div>
     </div>
   )

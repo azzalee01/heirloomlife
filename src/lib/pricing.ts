@@ -7,6 +7,9 @@ export const PRICING = {
   updatesAudPerYear: 25,
   partnerWillDiscountAud: 40,
   rewitAud: 79,
+  // Charity supporter price: $50 off the Will. Must match the Stripe price
+  // STRIPE_PRICE_WILL_CHARITY. The $10 Heirloom contribution is private — not derived here.
+  charitySupporterWillAud: 99,
 } as const
 
 // Derived label strings — use these in UI rather than hardcoding "$149" etc.

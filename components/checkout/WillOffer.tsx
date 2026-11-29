@@ -27,9 +27,11 @@ function Tick() {
 function UpdatesUpsellModal({
   onAdd,
   onSkip,
+  willPrice,
 }: {
   onAdd: () => void
   onSkip: () => void
+  willPrice: number
 }) {
   return (
     <div
@@ -91,7 +93,7 @@ function UpdatesUpsellModal({
               fontSize: '.85rem', fontWeight: 500, cursor: 'pointer',
             }}
           >
-            No thanks — just the Will (${WILL_PRICE})
+            No thanks — just the Will (${willPrice})
           </button>
         </div>
       </div>
@@ -99,12 +101,15 @@ function UpdatesUpsellModal({
   )
 }
 
-export default function WillOffer() {
+export default function WillOffer({ charityPrice }: { charityPrice?: number | null } = {}) {
   const [addUpdates, setAddUpdates] = useState(false)
   const [showUpsell, setShowUpsell] = useState(false)
   const [open, setOpen] = useState(false)
 
-  const total = WILL_PRICE + (addUpdates ? UPDATES_PRICE : 0)
+  // When the saved Will qualifies for the charity supporter price, show it instead of the
+  // standard price. The amount is enforced server-side at checkout — this is display only.
+  const willPrice = charityPrice ?? WILL_PRICE
+  const total = willPrice + (addUpdates ? UPDATES_PRICE : 0)
   const renewsOn = useMemo(() => {
     const d = new Date()
     d.setFullYear(d.getFullYear() + 1)
@@ -124,7 +129,10 @@ export default function WillOffer() {
       <div className="border-2 p-5 space-y-5" style={{ borderColor: 'var(--teal)', background: '#fff' }}>
         <div>
           <p className="text-xs font-semibold uppercase" style={{ color: 'var(--teal-deep)', letterSpacing: '.1em' }}>The Will</p>
-          <p className="text-3xl font-bold mt-1" style={{ color: 'var(--ink)', fontFamily: 'var(--font-display)' }}>${WILL_PRICE}</p>
+          <p className="text-3xl font-bold mt-1" style={{ color: 'var(--ink)', fontFamily: 'var(--font-display)' }}>${willPrice}</p>
+          {charityPrice != null && (
+            <p className="text-xs mt-0.5 font-medium" style={{ color: 'var(--teal-deep)' }}>Charity supporter price</p>
+          )}
           <p className="text-xs mt-0.5" style={{ color: 'var(--neutral)' }}>One payment · includes GST</p>
         </div>
 
@@ -170,11 +178,11 @@ export default function WillOffer() {
             className="w-full py-3 text-sm font-semibold text-white transition-opacity"
             style={{ backgroundColor: 'var(--teal)', border: 'none' }}
           >
-            {addUpdates ? `Pay $${total} today · get your Will` : `Pay $${WILL_PRICE} · get your Will`}
+            {addUpdates ? `Pay $${total} today · get your Will` : `Pay $${willPrice} · get your Will`}
           </button>
           <p className="text-xs text-center" style={{ color: 'var(--neutral)' }} aria-live="polite">
             {addUpdates
-              ? `Includes $${WILL_PRICE} for your Will and $${UPDATES_PRICE} for the first year of updates. Renews $${UPDATES_PRICE}/year from ${renewsOn} until you cancel.`
+              ? `Includes $${willPrice} for your Will and $${UPDATES_PRICE} for the first year of updates. Renews $${UPDATES_PRICE}/year from ${renewsOn} until you cancel.`
               : 'No subscription. Add unlimited updates any time from your dashboard.'}
           </p>
         </div>
@@ -182,6 +190,7 @@ export default function WillOffer() {
 
       {showUpsell && (
         <UpdatesUpsellModal
+          willPrice={willPrice}
           onAdd={() => {
             setAddUpdates(true)
             setShowUpsell(false)
