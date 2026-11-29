@@ -4,6 +4,7 @@ import { createSupabaseServerClient } from '@/src/lib/supabase-ssr'
 import { supabaseAdmin } from '@/src/lib/supabase-server'
 import { loadWillFormData } from '@/app/will/new/_data'
 import { willRequiresSolicitor } from '@/app/will/new/_complexity'
+import { resolveCharitySupporterEligible } from '@/src/lib/charity-server'
 import { isLiveState } from '@/src/lib/availability'
 import { hasWillAccess, hasUpdatesAccess } from '@/src/lib/entitlements'
 import { PRICING } from '@/src/lib/pricing'
@@ -138,23 +139,26 @@ export async function POST(request: NextRequest) {
   // For Will purchases, carry will_id and charity referral code into Stripe metadata
   let willId: string | null = null
   let charityReferralCode: string | null = null
+  let charitySupporterEligible = false
+  let eligibleCharityPartnerId: string | null = null
   if (product === 'will') {
     const { data: willRow } = await supabaseAdmin
       .from('wills')
-      .select('id, partner_referral_code')
+      .select('id, partner_referral_code, charity_partner_id')
       .eq('user_id', user.id)
       .order('created_at', { ascending: false })
       .limit(1)
       .single()
     willId = (willRow?.id as string | null) ?? null
     charityReferralCode = (willRow?.partner_referral_code as string | null) ?? null
+    const attributedCharityId = (willRow?.charity_partner_id as string | null) ?? null
 
-    // Never take money for a Will we won't auto-deliver. A SOLICITOR_REQUIRED Will
-    // (e.g. a trust/company/SMSF-held asset, overseas assets) cannot be auto-issued —
-    // assembleWillDocument blocks it — so it must not reach checkout. Route the user to
-    // a solicitor review instead.
     if (willId) {
       const { formData } = await loadWillFormData(supabase, user.id, willId)
+
+      // Never take money for a Will we won't auto-deliver. A SOLICITOR_REQUIRED Will
+      // (e.g. a trust/company/SMSF-held asset, overseas assets) cannot be auto-issued —
+      // assembleWillDocument blocks it — so it must not reach checkout at ANY price.
       if (willRequiresSolicitor(formData)) {
         console.warn('[checkout] blocked SOLICITOR_REQUIRED will', { userId: user.id, willId })
         return Response.json(
@@ -165,7 +169,25 @@ export async function POST(request: NextRequest) {
           { status: 403 },
         )
       }
+
+      // Charity supporter price ($99): attributed + saved gift to that charity + charity
+      // still valid (active / in-window / under-cap). Decided entirely server-side.
+      if (attributedCharityId && (await resolveCharitySupporterEligible(formData))) {
+        charitySupporterEligible = true
+        eligibleCharityPartnerId = attributedCharityId
+      }
     }
+  }
+
+  // Apply the supporter price server-side. Fail closed if the charity Stripe price is not
+  // configured — never fall through to $149 after showing the supporter the lower price.
+  if (charitySupporterEligible) {
+    const charityPrice = process.env.STRIPE_PRICE_WILL_CHARITY
+    if (!charityPrice) {
+      console.error('[checkout] STRIPE_PRICE_WILL_CHARITY unset for a charity-eligible will', { userId: user.id, willId })
+      return Response.json({ error: 'Charity pricing is temporarily unavailable. Please contact support.' }, { status: 503 })
+    }
+    price = charityPrice
   }
 
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
@@ -187,13 +209,27 @@ export async function POST(request: NextRequest) {
   const metadata: Record<string, string> = { userId: user.id, product, updates: includesUpdates ? 'true' : 'false' }
   if (willId) metadata.will_id = willId
   if (charityReferralCode) metadata.partner_code = charityReferralCode
-  if (coupleCode) metadata.couple_code = coupleCode
+  // The supporter price never stacks with the couple discount — don't carry the couple
+  // code when the charity price is applied (so it isn't consumed/marked used).
+  if (coupleCode && !charitySupporterEligible) metadata.couple_code = coupleCode
+  // Carry the charity so the webhook can book the (private) contribution.
+  if (charitySupporterEligible && eligibleCharityPartnerId) {
+    metadata.charity_partner_id = eligibleCharityPartnerId
+    metadata.charity_price = 'true'
+  }
   // Carry ad attribution (captured on landing) onto the session so the webhook can tie the
   // purchase back to its campaign and send it to Meta CAPI.
   const attribution = parseAttributionCookie(request.cookies.get(ATTRIBUTION_COOKIE)?.value)
   for (const [k, v] of Object.entries(attribution)) metadata[k] = v
 
   const discounts = stripePromoId ? [{ promotion_code: stripePromoId }] : undefined
+  // No stacking: the charity supporter price applies no coupon and allows no typed promo
+  // codes. Otherwise behaviour is unchanged (couple discount, or FREEWILL via promo codes).
+  const discountConfig = charitySupporterEligible
+    ? {}
+    : discounts
+      ? { discounts }
+      : { allow_promotion_codes: true }
 
   try {
     if (embedded) {
@@ -209,7 +245,7 @@ export async function POST(request: NextRequest) {
         // A couple-code discount is applied programmatically; otherwise let the
       // customer type a Stripe promotion code (e.g. the FREEWILL trial code).
       // Stripe forbids `discounts` and `allow_promotion_codes` together.
-      ...(discounts ? { discounts } : { allow_promotion_codes: true }),
+      ...discountConfig,
       })
       return Response.json({ clientSecret: session.client_secret })
     }
@@ -230,7 +266,7 @@ export async function POST(request: NextRequest) {
       // A couple-code discount is applied programmatically; otherwise let the
       // customer type a Stripe promotion code (e.g. the FREEWILL trial code).
       // Stripe forbids `discounts` and `allow_promotion_codes` together.
-      ...(discounts ? { discounts } : { allow_promotion_codes: true }),
+      ...discountConfig,
     })
 
     return Response.json({ url: session.url })

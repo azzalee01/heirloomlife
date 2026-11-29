@@ -56,6 +56,7 @@ type WillRow = {
   triage_flags: Record<string, unknown> | null
   minor_vesting_age: number | null
   has_children: boolean | null
+  charity_partner_id: string | null
 }
 
 type ChildRow = { id: string; first_name: string | null; last_name: string | null; date_of_birth: string | null; is_dependent: boolean; distribution_age: number | null }
@@ -165,6 +166,7 @@ export const EMPTY_WILL_FORM_DATA: WillFormData = {
     condition: '', remainderBeneficiaryName: '', remainderBeneficiaryRelationship: '',
   },
   personalWishes: { ...EMPTY_PERSONAL_WISHES },
+  charityPartnerId: null,
 }
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────
@@ -300,7 +302,7 @@ export async function loadWillFormData(
   userId: string,
   willIdParam?: string
 ): Promise<{ willId: string | null; formData: WillFormData }> {
-  const baseQuery = supabase.from('wills').select('id, survivorship_days, pet_care, life_interest, triage_flags, minor_vesting_age, has_children').eq('user_id', userId)
+  const baseQuery = supabase.from('wills').select('id, survivorship_days, pet_care, life_interest, triage_flags, minor_vesting_age, has_children, charity_partner_id').eq('user_id', userId)
   const { data: willRows } = willIdParam
     ? await baseQuery.eq('id', willIdParam).limit(1)
     : await baseQuery.order('created_at', { ascending: false }).limit(1)
@@ -449,6 +451,7 @@ export async function loadWillFormData(
       petCare: mapPetCare(willRow?.pet_care ?? null),
       lifeInterest: mapLifeInterest(willRow?.life_interest ?? null),
       personalWishes,
+      charityPartnerId: willRow?.charity_partner_id ?? null,
     },
   }
 }

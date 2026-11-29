@@ -164,12 +164,14 @@ export async function saveStep(
   if (!id) {
     const cookieStore = await cookies()
     const partnerRef = cookieStore.get('hl_partner_ref')?.value ?? null
+    const charityPartnerId = cookieStore.get('hl_charity')?.value ?? null
     const { data, error } = await supabase
       .from('wills')
       .insert({
         user_id: user.id,
         // status is server-managed; the column default ('draft') applies
         ...(partnerRef && { partner_referral_code: partnerRef }),
+        ...(charityPartnerId && { charity_partner_id: charityPartnerId }),
       })
       .select('id')
       .single()
@@ -183,11 +185,13 @@ export async function saveStep(
       // Create a fresh will so subsequent FK inserts don't blow up.
       const cookieStore = await cookies()
       const partnerRef = cookieStore.get('hl_partner_ref')?.value ?? null
+      const charityPartnerId = cookieStore.get('hl_charity')?.value ?? null
       const { data: newWill, error: newError } = await supabase
         .from('wills')
         .insert({
           user_id: user.id,
           ...(partnerRef && { partner_referral_code: partnerRef }),
+          ...(charityPartnerId && { charity_partner_id: charityPartnerId }),
         })
         .select('id')
         .single()

@@ -270,6 +270,10 @@ export interface WillFormData {
   lifeInterest: LifeInterestData
   // Personal Wishes (non-testamentary  -  stored separately, NOT in the signed Will)
   personalWishes: PersonalWishesData
+  // Charity partner the Will was started via (/start?charity). Drives the charity-only
+  // selector and the $99 supporter price. null/undefined for the normal flow. Optional so
+  // existing fixtures/callers that predate it still type-check; the loader always sets it.
+  charityPartnerId?: string | null
 }
 
 export const STEP_IDS = [

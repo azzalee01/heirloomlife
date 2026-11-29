@@ -615,6 +615,7 @@ export default function WillWizard({ initialData, initialStep, isAuthenticated, 
                     onTriageFlagsChange={(triageFlags: TriageFlags) => update('triageFlags', triageFlags)}
                     extractedFields={extractedFields}
                     fieldErrors={fieldErrors}
+                    attributedCharityId={form.charityPartnerId}
                   />
                 )}
                 {isBackupStep && backupIndex >= 0 && form.beneficiariesData.people[backupIndex] && (

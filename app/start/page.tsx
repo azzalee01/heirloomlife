@@ -8,7 +8,7 @@ import { createSupabaseServerClient } from '@/src/lib/supabase-ssr'
 import { loadWillFormData, loadAnonSessionFormData, EMPTY_WILL_FORM_DATA } from '@/app/will/new/_data'
 import StartPageClient from './_components/StartPageClient'
 
-export default async function StartPage({ searchParams }: { searchParams: Promise<{ mode?: string; partner?: string }> }) {
+export default async function StartPage({ searchParams }: { searchParams: Promise<{ mode?: string; partner?: string; charity?: string }> }) {
   const supabase = await createSupabaseServerClient()
   const { data: { user } } = await supabase.auth.getUser()
   const params = await searchParams
@@ -55,6 +55,7 @@ export default async function StartPage({ searchParams }: { searchParams: Promis
             isAuthenticated={!!user}
             autoOpenUpload={params.mode === 'upload'}
             partnerCode={params.partner ?? null}
+            charityCode={params.charity ?? null}
           />
 
           <p className="hidden sm:block text-center mt-6 text-xs" style={{ color: 'var(--mkt-stone-soft)' }}>

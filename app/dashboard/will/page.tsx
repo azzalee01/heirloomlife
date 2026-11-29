@@ -13,6 +13,8 @@ import DownloadExecutedWillButton from './_components/DownloadExecutedWillButton
 import UnlockWillBanner from './_components/UnlockWillBanner'
 import SolicitorReviewNotice from './_components/SolicitorReviewNotice'
 import { willRequiresSolicitor } from '@/app/will/new/_complexity'
+import { resolveCharitySupporterEligible } from '@/src/lib/charity-server'
+import { PRICING } from '@/src/lib/pricing'
 import { completeWill } from '@/app/will/new/_actions'
 
 export default async function TheWillPage() {
@@ -74,6 +76,9 @@ export default async function TheWillPage() {
   // show a "request a solicitor review" notice instead of the paywall, and mark the
   // on-screen draft as preliminary — never present it as an issuable document.
   const requiresSolicitor = willRequiresSolicitor(formData)
+  // Charity supporter price ($99) — shown on the paywall only when the saved Will is
+  // attributed to a charity AND includes a gift to it (same gate as checkout).
+  const charitySupporterEligible = await resolveCharitySupporterEligible(formData)
   let documentText: string
   try {
     documentText = await assembleWillDocument(formData)
@@ -168,7 +173,9 @@ export default async function TheWillPage() {
 
         {/* Payment CTA — but a SOLICITOR_REQUIRED Will can't be auto-issued, so we never
             show checkout for it; the review notice is the primary action instead. */}
-        {!hasPaidForWill && (requiresSolicitor ? <SolicitorReviewNotice /> : <UnlockWillBanner />)}
+        {!hasPaidForWill && (requiresSolicitor
+          ? <SolicitorReviewNotice />
+          : <UnlockWillBanner charityPrice={charitySupporterEligible ? PRICING.charitySupporterWillAud : null} />)}
 
         {/* Executor Information — non-testamentary; does not form part of the Will */}
         {(() => {
