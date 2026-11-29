@@ -27,6 +27,25 @@ describe('checkout: $99 price, fail-closed, no stacking, solicitor gate', () => 
     expect(src).toMatch(/willRequiresSolicitor/)
     expect(src).toMatch(/code:\s*'SOLICITOR_REQUIRED'/)
   })
+  it('re-checks eligibility at checkout from the freshly-loaded Will, not a client/paywall snapshot', () => {
+    // formData is loaded server-side from the DB here, then passed to the SAME resolver the
+    // paywall uses — so removing the charity gift after the paywall rendered re-evaluates to A$149.
+    expect(src).toMatch(/loadWillFormData[\s\S]{0,1500}resolveCharitySupporterEligible\(\s*formData\s*\)/)
+  })
+})
+
+describe('paywall + checkout share one eligibility resolver (cannot drift)', () => {
+  it('both the dashboard paywall and checkout call resolveCharitySupporterEligible', () => {
+    expect(read('app/dashboard/will/page.tsx')).toMatch(/resolveCharitySupporterEligible/)
+    expect(read('app/api/stripe/checkout/route.ts')).toMatch(/resolveCharitySupporterEligible/)
+  })
+  it('the shared resolver enforces the minimum-gift threshold via the named constant', () => {
+    const lib = read('src/lib/charity.ts')
+    expect(lib).toMatch(/MIN_CHARITY_GIFT_PERCENT/)
+    expect(lib).toMatch(/percentage >= MIN_CHARITY_GIFT_PERCENT/)
+    // the server resolver parses the saved share and feeds it to that function
+    expect(read('src/lib/charity-server.ts')).toMatch(/percentage:\s*parseFloat/)
+  })
 })
 
 describe('webhook: contribution ledger idempotent + refund reversal', () => {
