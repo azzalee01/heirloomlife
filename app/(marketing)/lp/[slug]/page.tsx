@@ -77,7 +77,6 @@ const W: React.CSSProperties = {
 
 const TRUST_ITEMS = [
   { label: 'Plain English', desc: 'Readable, not legalese' },
-  { label: 'Reviewed before issue', desc: 'Checked against a legal checklist' },
   { label: 'Kept current', desc: 'Update as life changes' },
 ]
 

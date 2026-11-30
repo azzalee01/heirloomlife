@@ -211,7 +211,7 @@ export default function NewBabyPage() {
               </div>
             </div>
             {[
-              { tag: 'Reviewed before issue', h: 'Reviewed before issue.', p: 'Every Will is checked against a solicitor-written checklist. Your family deserves a Will that holds up when it matters.' },
+              { tag: 'Flagged if complex', h: 'Complex estates are flagged, not guessed.', p: "Situations that need a solicitor — guardianship complications, trusts, blended families — are flagged in your Vault, where you can reach our partner lawyers directly, rather than issuing a template that doesn't fit." },
               { tag: 'Living Vault', h: 'Update it as they grow.', p: 'New child, change of guardian, new assets — your Will lives in your Heirloom Vault and can be updated whenever you need to.' },
             ].map(card => (
               <div key={card.tag} style={{ borderRadius: 14, background: '#fff', padding: '2rem', border: '1px solid var(--mkt-line)', position: 'relative', overflow: 'hidden' }}>

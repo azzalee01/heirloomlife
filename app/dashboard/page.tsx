@@ -264,7 +264,7 @@ export default async function DashboardPage({
                 How to sign your Will
               </Link>
               <Link
-                href="/book"
+                href="/witnessing"
                 className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-lg"
                 style={{ background: 'var(--paper-warm)', color: 'var(--ink)', border: '1px solid var(--line)' }}
               >

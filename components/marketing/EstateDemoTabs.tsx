@@ -5,7 +5,7 @@ type Step = { label: string; note?: string }
 type Scenario = {
   title: string
   steps: Step[]
-  lane: 'instant' | 'reviewed'
+  lane: 'instant' | 'flagged'
   laneLabel: string
   timeframe: string
 }
@@ -27,24 +27,24 @@ const SCENARIOS: Scenario[] = [
   {
     title: '"We just had a second child. Do I need to update my Will?"',
     steps: [
-      { label: 'The Vault flags the life event. Guardianship clauses and equal-distribution provisions are reviewed against the new family structure.' },
+      { label: 'The Vault flags the life event and highlights the guardianship clauses and equal-distribution provisions affected by the new family structure.' },
       { label: 'If existing clauses cover additional children automatically, you\'ll see a confirmation. If not, the affected clauses are highlighted for amendment.' },
-      { label: 'Significant changes — like naming a guardian for the first time — are queued for checklist review before issue.', note: 'Checklist review included' },
+      { label: 'Significant changes — like naming a guardian for the first time — are flagged in your Vault so nothing important slips through.', note: 'Flagged in your Vault' },
     ],
-    lane: 'reviewed',
-    laneLabel: 'Checklist reviewed',
-    timeframe: 'Reviewed before issue',
+    lane: 'flagged',
+    laneLabel: 'Flagged in Vault',
+    timeframe: 'Updated in minutes',
   },
   {
     title: '"I want to change who my executor is."',
     steps: [
       { label: 'Open the executor section in your Will and search for your new executor by name. You\'ll need their full legal name and contact details.' },
       { label: 'The existing executor is removed. Any related clauses  -  including backup executor provisions  -  are flagged for your review.' },
-      { label: 'An executor change is a significant amendment. It is reviewed against the checklist before a new Will version is issued.', note: 'Checklist review included' },
+      { label: 'An executor change is a significant amendment, so the affected clauses are flagged in your Vault before you download the updated version.', note: 'Flagged in your Vault' },
     ],
-    lane: 'reviewed',
-    laneLabel: 'Checklist reviewed',
-    timeframe: 'Reviewed before issue',
+    lane: 'flagged',
+    laneLabel: 'Flagged in Vault',
+    timeframe: 'Updated in minutes',
   },
 ]
 

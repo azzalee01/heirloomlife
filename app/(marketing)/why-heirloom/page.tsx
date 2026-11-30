@@ -67,7 +67,7 @@ type CellValue =
 const ROWS: { label: string; heirloom: CellValue; safewill: CellValue; willed: CellValue }[] = [
   {
     label: 'Upfront price',
-    heirloom: { kind: 'text', lines: [`$${PRICING.willAud}`, 'reviewed before issue'] },
+    heirloom: { kind: 'text', lines: [`$${PRICING.willAud}`] },
     safewill: { kind: 'text', lines: ['$160', 'standard price; excl. promotions'] },
     willed:   { kind: 'text', lines: ['$159'] },
   },
@@ -79,7 +79,7 @@ const ROWS: { label: string; heirloom: CellValue; safewill: CellValue; willed: C
   },
   {
     label: 'Solicitor review',
-    heirloom: { kind: 'text', lines: ['Checklist review, included'] },
+    heirloom: { kind: 'dash' },
     safewill: { kind: 'text', lines: ['Included', '(affiliate law firm review)'] },
     willed:   { kind: 'text', lines: ['"Vetted" by legal team'] },
   },

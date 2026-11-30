@@ -34,8 +34,8 @@ const ITEMS = [
     body: 'Executor access controls are on our build roadmap. Today, your Vault is accessible only to you with your account credentials. We will publish details of the executor access model before it is released.',
   },
   {
-    title: 'Checklist review',
-    body: 'Every Will is reviewed against a solicitor-written checklist before being issued. The checklist was prepared by qualified Australian legal practitioners. For complex situations, an additional bespoke review via our partner lawyers can be requested through your Vault.',
+    title: 'Complex estates are flagged, not guessed',
+    body: 'Situations that need a solicitor  -  business succession, blended families, overseas assets, testamentary trusts  -  are flagged in your Vault, where you can request a bespoke engagement with our partner lawyers directly, rather than issuing a template that doesn\'t fit.',
   },
   {
     title: 'What we are not claiming',
