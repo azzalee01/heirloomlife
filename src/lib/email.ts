@@ -469,7 +469,7 @@ export async function sendExecutedWillEmail(params: { to: string; name: string |
         Store the original signed document in a safe place and let your executor know where it is. You may also want to lodge a copy with a trusted adviser.
       </p>
       <p style="margin:16px 0 0;color:#8A8D87;font-size:11px;line-height:1.5;">
-        Heirloom Life is not a law firm. Your Will was reviewed against a solicitor-written checklist before issue. If your circumstances change materially, consider updating your Will.
+        Heirloom Life is not a law firm. If your circumstances change materially, consider updating your Will.
       </p>
     </div>
   `

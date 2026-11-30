@@ -21,7 +21,10 @@ export async function renderWillPdf(
 ): Promise<ArrayBuffer> {
   // Normalise Unicode to ASCII-safe equivalents so jsPDF never emits WinAnsi
   // control-range bytes (0x80-0x9F) that Adobe Acrobat rejects as invalid.
-  const processedText = stripMarkdownEmphasis(documentText)
+  // NOTE: markdown emphasis (**...**) is deliberately NOT stripped globally here — the
+  // render loop needs full-line **sub-headings** (e.g. **Survivorship**) to style them bold.
+  // Inline emphasis inside body text is stripped per-line via stripInline() instead.
+  const processedText = documentText
     .replace(/\{\{[^}]+\}\}/g, '_______________')
     .replace(/—/g, '--')
     .replace(/–/g, '-')
@@ -203,7 +206,7 @@ export async function renderWillPdf(
   const statePrefix = options?.state ? `Prepared for ${options.state.trim().toUpperCase()}. ` : ''
   const disclaimer =
     statePrefix +
-    'This Will was prepared using Heirloom Life\'s guided platform and reviewed against a solicitor-written drafting checklist before issue. Heirloom Life Pty Ltd is not a law firm and this document does not constitute legal advice.'
+    'This Will was prepared using Heirloom Life\'s guided platform. Heirloom Life Pty Ltd is not a law firm and this document does not constitute legal advice.'
   const dLines = doc.splitTextToSize(disclaimer, pageW - 30)
   doc.text(dLines, pageW / 2, footerY + 7, { align: 'center' })
   doc.setTextColor(180, 200, 198)
@@ -224,13 +227,39 @@ export async function renderWillPdf(
   let willY = mT
   let titleSeen = false
 
+  // ── Vertical rhythm — one consistent scale for the whole document ─────────
+  // Spacing comes from these constants, NOT from blank lines in the source text
+  // (which vary between clauses). Blank lines are ignored; every block adds its
+  // own trailing gap, so paragraph gaps are uniform across all clauses.
+  const LINE_H = 6.5          // body line height
+  const PARA_GAP = 3.5        // gap after a paragraph
+  const LIST_GAP = 2          // gap after a list item
+  const HEAD_ABOVE = 7        // gap above a numbered clause heading
+  const HEAD_BELOW = 3        // gap below a clause heading
+  const SUB_ABOVE = 5.5       // gap above a sub-heading
+  const SUB_BELOW = 2.5       // gap below a sub-heading
+  const KEEP_NEXT = 2 * LINE_H // keep a heading with ≥2 lines of the body that follows
+
   function ensureSpace(h: number) {
     if (willY + h > pageH - mB) { doc.addPage(); willY = mT }
   }
 
+  // Place a heading with "keep-with-next": if the heading plus the first ~2 lines of
+  // its body won't fit, break to a new page BEFORE the heading so it is never stranded
+  // alone at the foot of a page. The gap above is dropped when the heading lands at the
+  // top of a fresh page.
+  function placeHeading(wrapped: string[], lineH: number, above: number, below: number) {
+    const need = wrapped.length * lineH + below + KEEP_NEXT
+    if (willY + above + need > pageH - mB) { doc.addPage(); willY = mT }
+    else if (willY > mT) willY += above
+    doc.setTextColor(0, 0, 0)
+    doc.text(wrapped, mL, willY)
+    willY += wrapped.length * lineH + below
+  }
+
   for (const raw of processedText.split('\n')) {
     const line = raw.trim()
-    if (!line) { willY += 4; continue }
+    if (!line) continue // spacing is handled by per-block trailing gaps, not blank lines
     if (line.startsWith('IN WITNESS WHEREOF')) continue
 
     if (!titleSeen) {
@@ -239,9 +268,9 @@ export async function renderWillPdf(
       doc.setFontSize(13)
       doc.setTextColor(0, 0, 0)
       const wrapped = doc.splitTextToSize(line, cW)
-      ensureSpace(wrapped.length * 8 + 8)
+      ensureSpace(wrapped.length * 8 + 10)
       doc.text(wrapped, pageW / 2, willY, { align: 'center' })
-      willY += wrapped.length * 8 + 8
+      willY += wrapped.length * 8 + 10
       continue
     }
 
@@ -251,44 +280,40 @@ export async function renderWillPdf(
       doc.setFontSize(9.5)
       doc.setTextColor(100, 100, 100)
       const wrapped = doc.splitTextToSize(text, cW - 8)
-      ensureSpace(wrapped.length * 6 + 3)
+      ensureSpace(wrapped.length * 6)
       doc.text(wrapped, mL + 6, willY)
       doc.setTextColor(0, 0, 0)
-      willY += wrapped.length * 6 + 3
+      willY += wrapped.length * 6 + PARA_GAP
       continue
     }
 
+    // Sub-heading inside a clause (e.g. **Survivorship**, **Effect of marriage and
+    // divorce**). Rendered bold at body size so it reads clearly as a sub-heading,
+    // and kept with the start of its own text.
     if (/^\*\*.+\*\*$/.test(line)) {
       const heading = line.replace(/\*\*/g, '')
       doc.setFont('times', 'bold')
-      doc.setFontSize(10.5)
-      doc.setTextColor(0, 0, 0)
+      doc.setFontSize(11)
       const wrapped = doc.splitTextToSize(heading, cW)
-      ensureSpace(wrapped.length * 6.5 + 3)
-      doc.text(wrapped, mL, willY)
-      willY += wrapped.length * 6.5 + 3
+      placeHeading(wrapped, LINE_H, SUB_ABOVE, SUB_BELOW)
       continue
     }
 
+    // Numbered clause heading, e.g. "10. CARE OF PETS".
     if (/^\d+\.\s/.test(line)) {
       doc.setFont('times', 'bold')
       doc.setFontSize(11)
-      doc.setTextColor(0, 0, 0)
       const wrapped = doc.splitTextToSize(line, cW)
-      ensureSpace(wrapped.length * 6.5 + 4)
-      doc.text(wrapped, mL, willY)
-      willY += wrapped.length * 6.5 + 4
+      placeHeading(wrapped, LINE_H, HEAD_ABOVE, HEAD_BELOW)
       continue
     }
 
+    // Un-numbered all-caps heading (e.g. a clause heading without a number).
     if (/^[A-Z][A-Z\s\-—]+$/.test(line)) {
       doc.setFont('times', 'bold')
       doc.setFontSize(11)
-      doc.setTextColor(0, 0, 0)
       const wrapped = doc.splitTextToSize(line, cW)
-      ensureSpace(wrapped.length * 6.5 + 4)
-      doc.text(wrapped, mL, willY)
-      willY += wrapped.length * 6.5 + 4
+      placeHeading(wrapped, LINE_H, HEAD_ABOVE, HEAD_BELOW)
       continue
     }
 
@@ -297,10 +322,10 @@ export async function renderWillPdf(
       doc.setFontSize(11)
       doc.setTextColor(0, 0, 0)
       const wrapped = doc.splitTextToSize(stripInline(line.slice(2)), cW - 10)
-      ensureSpace(wrapped.length * 6.5 + 1)
+      ensureSpace(wrapped.length * LINE_H) // atomic — a list item never splits across a page
       doc.text('-', mL + 2, willY)
       doc.text(wrapped, mL + 8, willY)
-      willY += wrapped.length * 6.5 + 1
+      willY += wrapped.length * LINE_H + LIST_GAP
       continue
     }
 
@@ -309,9 +334,9 @@ export async function renderWillPdf(
       doc.setFontSize(11)
       doc.setTextColor(0, 0, 0)
       const wrapped = doc.splitTextToSize(stripInline(line), cW - 6)
-      ensureSpace(wrapped.length * 6.5 + 1)
+      ensureSpace(wrapped.length * LINE_H) // atomic — (a)-(e) items never split mid-item
       doc.text(wrapped, mL + 6, willY)
-      willY += wrapped.length * 6.5 + 1
+      willY += wrapped.length * LINE_H + LIST_GAP
       continue
     }
 
@@ -319,14 +344,17 @@ export async function renderWillPdf(
     doc.setFontSize(11)
     doc.setTextColor(0, 0, 0)
     const wrapped = doc.splitTextToSize(stripInline(line), cW)
-    ensureSpace(wrapped.length * 6.5)
+    ensureSpace(wrapped.length * LINE_H) // atomic — paragraph moves whole, so no widows/orphans
     doc.text(wrapped, mL, willY)
-    willY += wrapped.length * 6.5
+    willY += wrapped.length * LINE_H + PARA_GAP
   }
 
   // ─── Execution & Attestation block ────────────────────────────────────
-  ensureSpace(145)
-  willY += 10
+  // Always starts on its own page: the signing + attestation panel reads as one unit,
+  // and this avoids both a stranded block and the large speculative reserve that used
+  // to leave a mostly-blank page before it.
+  if (willY > mT) { doc.addPage(); willY = mT }
+  willY += 4
 
   doc.setFont('times', 'bold')
   doc.setFontSize(13)

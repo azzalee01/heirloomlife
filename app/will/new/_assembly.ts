@@ -1,6 +1,6 @@
 import { supabaseAdmin } from '@/src/lib/supabase-server'
 import type { WillFormData } from './_types'
-import { resolveSubstituteBeneficiaryText, formatCurrency, formatAmountDigits, computeRequiresDelayedVestingTrust } from './_types'
+import { resolveSubstituteBeneficiaryText, formatCurrency, formatAmountDigits, computeRequiresDelayedVestingTrust, normalizePetDescription } from './_types'
 import { validateWillForGeneration, validateRenderedText } from './_validate'
 import { assessComplexityFlags, maxSeverity } from './_complexity'
 import { clauseJurisdictionForState, findNswStatuteCitations, type ClauseJurisdiction } from './_jurisdiction'
@@ -119,12 +119,16 @@ function buildResidueDispositionText(formData: WillFormData): string {
 
   const survivorshipDays = formData.survivorshipDays || '30'
 
+  // The relationship / ABN qualifier is shown once, on the first mention (the gift itself).
+  // The substitution clause refers to the beneficiary by bare name to avoid repeating it,
+  // e.g. "50% to Pat Partner (Spouse); if Pat Partner does not survive me, then to …".
+
   // Single beneficiary at 100% — render in natural language without a percentage list
   if (all.length === 1 && parseFloat(all[0].pct) === 100) {
     const b = all[0]
     let s = `to ${b.label} absolutely`
     if (b.sub) {
-      s += `. If ${b.label} does not survive me by ${survivorshipDays} days, that share passes instead to ${resolveSubstituteBeneficiaryText(b.sub, b.name)}`
+      s += `. If ${b.name} does not survive me by ${survivorshipDays} days, that share passes instead to ${resolveSubstituteBeneficiaryText(b.sub, b.name)}`
     }
     return s
   }
@@ -133,7 +137,7 @@ function buildResidueDispositionText(formData: WillFormData): string {
   const lines = all.map((b) => {
     let line = `  - ${b.pct}% to ${b.label}`
     if (b.sub) {
-      line += `; if ${b.label} does not survive me by ${survivorshipDays} days, that share passes instead to ${resolveSubstituteBeneficiaryText(b.sub, b.name)}`
+      line += `; if ${b.name} does not survive me by ${survivorshipDays} days, that share passes instead to ${resolveSubstituteBeneficiaryText(b.sub, b.name)}`
     }
     return line
   })
@@ -293,13 +297,20 @@ function selectClauses(formData: WillFormData): ClauseInstance[] {
   // ── 11. Pet care ──────────────────────────────────────────────────────────
   if (formData.petCare.hasPets === 'yes') {
     const pc = formData.petCare
+    const petSpecies = normalizePetDescription(pc.petDescription)
+    // pet_label folds the (optional) pet name into the species, so the clause reads
+    // "my golden retriever (Maisie)" or just "my golden retriever" when unnamed.
+    // Both the legacy vars and the new pet_label are sent so the clause renders correctly
+    // whether or not the PET-01 wording migration has been applied yet.
+    const petLabel = pc.petName ? `${petSpecies} (${pc.petName})` : petSpecies
     instances.push({
       code: 'PET-01',
       heading: `${++clauseNo}. CARE OF PETS`,
       vars: {
         pet_guardian_name: pc.caregiverName,
-        pet_description: pc.petDescription,
+        pet_description: petSpecies,
         pet_name: pc.petName,
+        pet_label: petLabel,
         pet_care_amount: formatAmountDigits(pc.careFundAmount || '0'),
       },
     })

@@ -43,3 +43,7 @@ next-env.d.ts
 # transient
 .vitest/
 supabase/.temp/
+
+# PDF typography verification artifacts (transient rasterizations / synthetic renders)
+scripts/will-pdfs/*.png
+scripts/will-pdfs/verify-*.pdf

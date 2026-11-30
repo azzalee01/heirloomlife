@@ -155,7 +155,8 @@ const OWNERSHIP_LABELS: Record<string, string> = {
 
 const STATUS_CFG = {
   draft: { label: 'In Progress', bg: 'var(--paper-warm)', color: 'var(--neutral)', border: 'var(--line)' },
-  pending_review: { label: 'Under Review', bg: '#fffbeb', color: '#92400e', border: '#fde68a' },
+  // Paid Wills are live immediately (no review step); keep this consistent with the ready state.
+  pending_review: { label: 'Ready to sign', bg: '#f0fdf4', color: '#166534', border: '#bbf7d0' },
   approved: { label: 'Approved', bg: '#f0fdf4', color: '#166534', border: '#bbf7d0' },
 } as const
 

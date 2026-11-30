@@ -18,13 +18,16 @@ const WILL_STATUS = {
     label: 'In progress',
     badge: { background: 'var(--paper-warm)', color: 'var(--ink)' },
     headline: 'Your questionnaire is in progress.',
-    sub: 'Keep going — once submitted your Will goes to our legal team for review.',
+    sub: 'Keep going — once you finish and pay, your Will is ready to download straight away.',
   },
+  // A paid Will is live and downloadable immediately; there is no human-review step, so the
+  // Overview renders the ready state for paid Wills (see willStatus derivation below). This
+  // entry mirrors `approved` as a defensive fallback and must not claim a review.
   pending_review: {
-    label: 'Awaiting review',
-    badge: { background: '#fffbeb', color: '#92400e' },
-    headline: "We’re checking your Will before it is released.",
-    sub: "Our legal team is reviewing your Will. We’ll be in touch once it’s ready.",
+    label: 'Ready to sign',
+    badge: { background: '#ecfdf5', color: '#065f46' },
+    headline: 'Your Will is ready.',
+    sub: 'Download it and follow the signing instructions below to make it legally valid.',
   },
   approved: {
     label: 'Ready to sign',
@@ -90,9 +93,15 @@ export default async function DashboardPage({
   const planStatus = (profileRow?.plan_status as string | null) ?? null
   const isPaid = (plan === 'will' || plan === 'vault') && planStatus === 'active'
 
+  // A paid Will is LIVE + downloadable immediately (no review step), so the Overview shows the
+  // ready state for any paid, non-executed Will — keeping it consistent with the Will page's
+  // LIVE badge. completeWill() parks the raw status at 'pending_review', but that must never
+  // surface as "awaiting review" to a paying customer.
   const willStatus: keyof typeof WILL_STATUS = will?.executed_at
     ? 'executed'
-    : ((will?.status as keyof typeof WILL_STATUS) ?? 'draft')
+    : isPaid
+      ? 'approved'
+      : ((will?.status as keyof typeof WILL_STATUS) ?? 'draft')
   const sc = WILL_STATUS[willStatus] ?? WILL_STATUS.draft
   const hasPendingAmendment = willStatus === 'approved' && !!pendingAmendmentRow
 

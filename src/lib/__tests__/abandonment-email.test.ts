@@ -71,10 +71,11 @@ describe('renderWillAbandonmentEmail — progress based', () => {
     expect(html.match(/Finish my Will/g)?.length).toBe(1)
   })
 
-  it('shows price + solicitor-checklist line, and no unverifiable statistics', () => {
+  it('shows the price, makes no review claim, and no unverifiable statistics', () => {
     const { html } = renderWillAbandonmentEmail({ ...base, progress: mkProgress(3) })
     expect(html).toContain('$149')
-    expect(html).toContain('solicitor-written checklist')
+    // No "reviewed before issue" claim — a paid Will is live immediately, no review step.
+    expect(html).not.toMatch(/solicitor-written|reviewed against a|checklist/i)
     // No unverifiable population/behaviour statistics (per-step time ESTIMATES are fine).
     expect(html).not.toMatch(/most people|1 in \d|\d+% of|on average|statistic/i)
   })

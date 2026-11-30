@@ -616,6 +616,7 @@ export default function WillWizard({ initialData, initialStep, isAuthenticated, 
                     extractedFields={extractedFields}
                     fieldErrors={fieldErrors}
                     attributedCharityId={form.charityPartnerId}
+                    maritalStatus={form.personalDetails.maritalStatus}
                   />
                 )}
                 {isBackupStep && backupIndex >= 0 && form.beneficiariesData.people[backupIndex] && (

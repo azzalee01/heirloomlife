@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { BeneficiariesData, PersonBeneficiary, CharityBeneficiary, TriageFlags } from '../_types'
+import type { BeneficiariesData, PersonBeneficiary, CharityBeneficiary, TriageFlags, MaritalStatus } from '../_types'
+import { SPOUSAL_RELATIONSHIP_LABELS } from '../_types'
 import { listActivePartners, type ActivePartner } from '../_partner-actions'
 import TriageFlag from './TriageFlag'
 import TermDef from './TermDef'
@@ -12,6 +13,15 @@ const eyebrow = 'text-xs font-semibold uppercase tracking-widest text-[var(--neu
 
 function emptyPerson(): PersonBeneficiary {
   return { id: crypto.randomUUID(), name: '', relationship: '', percentage: '', substituteBeneficiary: '' }
+}
+
+// Default relationship for the partner, taken from the Partner step: 'Spouse' when married,
+// 'Partner' for a domestic partnership / de facto relationship. Empty for everyone else
+// (single, divorced, separated, widowed) — no partner to default. Stays editable afterwards.
+function partnerRelationshipDefault(maritalStatus: MaritalStatus | '' | undefined): string {
+  if (maritalStatus === 'married') return 'Spouse'
+  if (maritalStatus === 'domestic_partner') return 'Partner'
+  return ''
 }
 
 function emptyCharity(): CharityBeneficiary {
@@ -183,13 +193,15 @@ interface Props {
   fieldErrors?: Record<string, string>
   /** Set when the Will was started via /start?charity — restricts the picker to that one. */
   attributedCharityId?: string | null
+  /** Testator's marital status — used to default the partner's relationship label. */
+  maritalStatus?: MaritalStatus | ''
 }
 
 function FieldError({ msg }: { msg?: string }) {
   return msg ? <p className="mt-1 text-xs text-red-600">{msg}</p> : null
 }
 
-export default function StepBeneficiaries({ data, onChange, triageFlags, onTriageFlagsChange, extractedFields, fieldErrors, attributedCharityId }: Props) {
+export default function StepBeneficiaries({ data, onChange, triageFlags, onTriageFlagsChange, extractedFields, fieldErrors, attributedCharityId, maritalStatus }: Props) {
   const fe = fieldErrors ?? {}
   const hasExtracted = extractedFields && extractedFields.has('beneficiariesData.people')
   const total = totalAllocated(data)
@@ -371,7 +383,17 @@ export default function StepBeneficiaries({ data, onChange, triageFlags, onTriag
 
         <button
           type="button"
-          onClick={() => onChange({ ...data, people: [...data.people, emptyPerson()] })}
+          onClick={() => {
+            // Pre-fill the partner's relationship from the Partner step, but only for the first
+            // person added when a partner isn't already named (the relationship stays editable).
+            const person = emptyPerson()
+            const rel = partnerRelationshipDefault(maritalStatus)
+            const partnerAlreadyNamed = data.people.some((p) =>
+              SPOUSAL_RELATIONSHIP_LABELS.has(p.relationship.trim().toLowerCase()),
+            )
+            if (rel && !partnerAlreadyNamed) person.relationship = rel
+            onChange({ ...data, people: [...data.people, person] })
+          }}
           className="text-sm font-medium text-[var(--teal)] transition-colors"
         >
           + Add person

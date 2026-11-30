@@ -65,8 +65,8 @@ export default async function TheWillPage() {
     )
   }
 
-  // First time a paid user arrives with a draft will — finalise it now.
-  // completeWill sets status to pending_review and kicks off solicitor review.
+  // First time a paid user arrives with a draft will — finalise it now. The Will is live and
+  // downloadable immediately; completeWill records the submission (no human review step).
   if (hasPaidForWill && will.status === 'draft') {
     try { await completeWill(will.id) } catch { /* non-blocking */ }
   }
@@ -168,6 +168,10 @@ export default async function TheWillPage() {
               />
             )}
             <pre className="whitespace-pre-wrap font-sans text-sm text-[var(--ink)] leading-relaxed">{documentText}</pre>
+            <p className="text-xs pt-4 mt-1 border-t border-[var(--line)] leading-relaxed" style={{ color: 'var(--neutral)' }}>
+              This is a preview of your Will. The signing and attestation page — where you and
+              your two witnesses sign — is set out on the final page of your downloaded PDF.
+            </p>
           </div>
         </div>
 

@@ -1,5 +1,5 @@
 import type { WillFormData } from './_types'
-import { resolveSubstituteBeneficiaryText, formatCurrency, computeRequiresDelayedVestingTrust } from './_types'
+import { resolveSubstituteBeneficiaryText, formatCurrency, computeRequiresDelayedVestingTrust, normalizePetDescription } from './_types'
 import { isNswState } from './_jurisdiction'
 import { stripMarkdownEmphasis } from '@/src/lib/will-format'
 
@@ -92,7 +92,7 @@ const INTERP_01 =
 
 function MIN_01(vestingAge: string): string {
   return (
-    `If any beneficiary under this Will is under the age of ${vestingAge} years at the date on which they become entitled to receive a gift, my Executor shall hold that beneficiary's entitlement (the "Trust Property") on the following trusts:\n\n` +
+    `If any beneficiary under this Will is under the age of ${vestingAge} years (the "vesting age") at the date on which they become entitled to receive a gift, my Executor shall hold that beneficiary's entitlement (the "Trust Property") on the following trusts:\n\n` +
     `(a) my Executor shall hold the Trust Property and any income from it on trust for the beneficiary until they attain the vesting age or die under that age;\n\n` +
     `(b) until the beneficiary attains the vesting age, my Executor may in their absolute discretion apply so much of the income and capital of the Trust Property as my Executor thinks fit for the maintenance, education, advancement and general benefit of the beneficiary;\n\n` +
     `(c) on the beneficiary attaining the vesting age, my Executor shall transfer the Trust Property (including any undistributed income) to the beneficiary absolutely;\n\n` +
@@ -121,18 +121,19 @@ function COMMON_GIFT_01(days: string): string {
   )
 }
 
-// APPROVED_LEGAL_TEXT_REQUIRED — PET_TRANSFER_MECHANICS
-// The current PET-01 wording is internally inconsistent:
-//   "I request (but do not legally require)..." — precatory/non-binding
-//   "I direct my Executor to transfer custody..." — imperative/binding
-// These formulations are in direct conflict. Do NOT rewrite until a replacement
-// is approved by the solicitor review team.
+// Preview mirror of the PET-01 clause (the PDF renders the clause_versions row). The care
+// fund is an express pecuniary legacy paid before the residue, subject to survivorship, with
+// a fall-into-residue fallback if the carer does not accept custody. The species is normalised
+// for consistent capitalisation. Kept byte-aligned with the PET-01 migration (sign-off gated).
+// NOTE: the transfer MECHANICS ("request ... take ownership" vs "direct ... transfer custody")
+// are intentionally unchanged here and remain flagged for the solicitor review team.
 function PET_01(guardianName: string, petName: string, petDescription: string, careFundAmount: string): string {
-  const petLabel = petName ? `${petDescription} (${petName})` : petDescription
+  const species = normalizePetDescription(petDescription)
+  const petLabel = petName ? `${species} (${petName})` : species
   return (
     `I request (but do not legally require) that ${guardianName} take ownership and ongoing care of my ${petLabel} following my death.\n\n` +
     `I direct my Executor to transfer custody of my pet to ${guardianName} as soon as practicable after my death. If ${guardianName} is unwilling or unable to accept custody, my Executor shall make arrangements for my pet to be placed with a suitable person or reputable animal rescue organisation.\n\n` +
-    `I give the sum of ${formatCurrency(careFundAmount)} to ${guardianName} to assist with the ongoing cost of caring for my pet. If ${guardianName} does not accept custody of my pet, this sum shall fall into residue.`
+    `I give the sum of ${formatCurrency(careFundAmount)} to ${guardianName} as a pecuniary legacy, to be paid out of my estate before the residue and to assist with the ongoing cost of caring for my pet. This legacy is subject to the survivorship provisions of this Will, and if ${guardianName} does not accept custody of my pet, this legacy shall fail and the sum shall form part of the residue of my estate.`
   )
 }
 
@@ -231,7 +232,7 @@ const GENERIC_DEFN_01 =
 
 function GENERIC_MIN_01(vestingAge: string): string {
   return (
-    `If any beneficiary under this Will is under the age of ${vestingAge} years at the date on which they become entitled to receive a gift, my Executor shall hold that beneficiary's entitlement (the "Trust Property") on the following trusts:\n\n` +
+    `If any beneficiary under this Will is under the age of ${vestingAge} years (the "vesting age") at the date on which they become entitled to receive a gift, my Executor shall hold that beneficiary's entitlement (the "Trust Property") on the following trusts:\n\n` +
     `(a) my Executor shall hold the Trust Property and any income from it on trust for the beneficiary until they attain the vesting age or die under that age;\n\n` +
     `(b) until the beneficiary attains the vesting age, my Executor may in their absolute discretion apply so much of the income and capital of the Trust Property as my Executor thinks fit for the maintenance, education, advancement and general benefit of the beneficiary;\n\n` +
     `(c) on the beneficiary attaining the vesting age, my Executor shall transfer the Trust Property (including any undistributed income) to the beneficiary absolutely;\n\n` +
@@ -292,11 +293,14 @@ function buildResidueText(formData: WillFormData): string {
 
   if (all.length === 0) return '[No beneficiaries have been named yet.]'
 
+  // The relationship / ABN qualifier is shown once, on the first mention (the gift itself).
+  // The substitution clause refers to the beneficiary by bare name to avoid repeating it,
+  // e.g. "50% to Pat Partner (Spouse); if Pat Partner does not survive me, then to …".
   if (all.length === 1 && parseFloat(all[0].pct) === 100) {
     const b = all[0]
     let s = `to ${b.label} absolutely`
     if (b.sub) {
-      s += `. If ${b.label} does not survive me by ${survivorshipDays} days, that share passes instead to ${resolveSubstituteBeneficiaryText(b.sub, b.name)}`
+      s += `. If ${b.name} does not survive me by ${survivorshipDays} days, that share passes instead to ${resolveSubstituteBeneficiaryText(b.sub, b.name)}`
     }
     return s
   }
@@ -304,7 +308,7 @@ function buildResidueText(formData: WillFormData): string {
   const lines = all.map((b) => {
     let line = `  - ${b.pct}% to ${b.label}`
     if (b.sub) {
-      line += `; if ${b.label} does not survive me by ${survivorshipDays} days, that share passes instead to ${resolveSubstituteBeneficiaryText(b.sub, b.name)}`
+      line += `; if ${b.name} does not survive me by ${survivorshipDays} days, that share passes instead to ${resolveSubstituteBeneficiaryText(b.sub, b.name)}`
     }
     return line
   })

@@ -16,7 +16,7 @@ export function renderWelcomeEmail(params: {
   const body = [
     "I'm Aaron, I built Heirloom. Thanks for starting your Will.",
     'Most people put this off for years, so starting is the hard part. Your answers are saved, and it takes about 15 minutes to finish.',
-    "Before it's issued, every Will is checked against a solicitor-written checklist. If your situation needs a solicitor, we'll tell you straight away rather than guess.",
+    "If your situation needs a solicitor, we'll tell you straight away rather than guess.",
     "Stuck on anything? Reply to this email and I'll answer personally.",
   ]
 
