@@ -1,5 +1,12 @@
 // The lead-magnet "Australian estate planning checklist", delivered via Resend when someone
-// submits the EmailCapture form. General information only — not legal advice (disclaimer below).
+// submits the EmailCapture form.
+//
+// CONTENT SOURCING: every item below is grounded in Heirloom's own /learn guides
+// (your-will, choosing-an-executor, beneficiaries, guardians, superannuation, intestacy,
+// when-to-update) and the-will / how-it-works / faq pages — nothing beyond what the site
+// actually teaches. Deliberately NOT included (the site doesn't cover them): powers of
+// attorney, enduring guardians, advance care directives, digital-asset planning.
+// General information only — not legal advice (disclaimer in the footer).
 
 interface ChecklistItem {
   title: string
@@ -8,48 +15,40 @@ interface ChecklistItem {
 
 const CHECKLIST: ChecklistItem[] = [
   {
-    title: 'A valid Will',
-    body: 'Sets out who inherits your estate, who carries out your wishes (your executor), and who cares for any children under 18. Without one, you die "intestate" and the law of your state or territory decides who gets what — which can be slow, costly, and may leave out people you\'d want to provide for.',
+    title: 'Make a valid Will — and sign it correctly',
+    body: 'Your Will sets out who inherits, appoints the executor who carries out your wishes, and can name a guardian for young children. To be valid it must be signed by you in front of two independent witnesses (both 18 or over, neither a beneficiary nor married to one). Without a valid Will you die "intestate", and a statutory formula — not you — decides who gets what.',
   },
   {
-    title: 'An executor (and a backup)',
-    body: 'The person who administers your estate — collecting assets, paying debts, and distributing what\'s left. Name a backup in case your first choice can\'t act.',
+    title: 'Choose an executor and a backup — and tell them',
+    body: 'Your executor administers your estate: applying for probate, paying debts, and distributing what\'s left. Name an alternate in case your first choice can\'t act, and make sure they know they\'ve been chosen and where your Will is kept.',
   },
   {
-    title: 'Guardianship for children under 18',
-    body: 'Who raises your children if you and the other parent are gone. If you don\'t nominate anyone, a court decides.',
+    title: 'Decide who inherits',
+    body: 'Set out residual shares (a percentage of what\'s left) and any specific gifts, and name a substitute in case a beneficiary dies before you. Use full legal names to avoid ambiguity. If you leave out a spouse, partner or dependent child, be aware they may have grounds for a Family Provision claim.',
   },
   {
-    title: 'Enduring Power of Attorney (financial)',
-    body: 'Lets someone manage your money and property if you lose capacity. A Will only takes effect when you die — this covers you while you\'re alive.',
+    title: 'Name a guardian for children under 18',
+    body: 'Naming a guardian in your Will is a clear expression of your wishes and strong guidance to the court if both parents die. You can also leave a letter of wishes — a separate, non-binding note about how you\'d like your children raised.',
   },
   {
-    title: 'Enduring Guardian / medical decision-maker',
-    body: 'Someone to make health and lifestyle decisions for you if you can\'t make them yourself.',
+    title: 'Check your superannuation nomination',
+    body: 'Super usually sits outside your Will — your fund\'s trustee decides who receives it unless you make a Binding Death Nomination directly with the fund. Lapsing nominations generally expire after about three years, so it\'s worth checking yours is current.',
   },
   {
-    title: 'Superannuation death benefit nomination',
-    body: 'Your super usually does NOT pass through your Will. Make a binding death benefit nomination with your fund so it goes where you intend.',
+    title: 'Confirm your life insurance beneficiaries',
+    body: 'A standalone life insurance policy is paid by the insurer directly to whoever you nominated with them — separate from your Will. Check the nomination still reflects your wishes.',
   },
   {
-    title: 'Life insurance beneficiaries',
-    body: 'Check who\'s nominated on each policy — these are paid directly and may sit outside your Will.',
+    title: 'Record your funeral preferences',
+    body: 'Your Will can capture your preferences around funeral arrangements, so your family isn\'t left guessing at a difficult time.',
   },
   {
-    title: 'A list of your assets and accounts',
-    body: 'Property, bank accounts, shares, super, and any cryptocurrency or digital assets — so your executor can actually find everything.',
+    title: 'Keep it current',
+    body: 'Review your Will every three to five years. Marriage revokes an earlier Will in most Australian states; divorce revokes gifts to a former spouse; and a new child should always prompt an update.',
   },
   {
-    title: 'Access to digital assets',
-    body: 'Where your important accounts, photos, and passwords live, and how a trusted person can reach them.',
-  },
-  {
-    title: 'Funeral and final wishes',
-    body: 'Burial or cremation, and anything you want your family to know — written down so they aren\'t guessing.',
-  },
-  {
-    title: 'Tell someone where it all is',
-    body: 'A perfect plan helps no one if nobody can find it. Make sure your executor knows where your signed Will and key documents are stored.',
+    title: 'Store it safely — and tell someone where it is',
+    body: 'Keep the signed original somewhere safe and make sure your executor can find it. A plan no one can locate helps no one.',
   },
 ]
 
@@ -76,8 +75,12 @@ export function renderChecklistEmail(params: { startUrl: string }): { subject: s
         Work through it at your own pace.
       </p>
       ${items}
-      <a href="${startUrl}" style="display:inline-block;margin:12px 0 0;padding:12px 24px;background:rgba(42,180,174,0.1);border:1px solid rgba(42,180,174,0.35);color:#163E3B;font-size:14px;font-weight:600;text-decoration:none;">
-        Start your Will &rarr;
+      <p style="margin:24px 0 16px;color:#4A5553;font-size:13px;line-height:1.6;">
+        There's no rush, and this checklist is yours to keep either way. When you're ready, a complete Will
+        takes about 15 minutes with Heirloom — drafted to your state's requirements, and yours to download.
+      </p>
+      <a href="${startUrl}" style="display:inline-block;padding:12px 24px;background:rgba(42,180,174,0.1);border:1px solid rgba(42,180,174,0.35);color:#163E3B;font-size:14px;font-weight:600;text-decoration:none;">
+        Start your Will when you're ready &rarr;
       </a>
       <p style="margin:28px 0 0;color:#8A8D87;font-size:12px;line-height:1.5;">
         Heirloom Life Pty Ltd &middot; Sydney, NSW &middot; <a href="mailto:hello@heirloomlife.com.au" style="color:#8A8D87;">hello@heirloomlife.com.au</a><br/>

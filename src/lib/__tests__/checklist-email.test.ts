@@ -8,15 +8,21 @@ describe('renderChecklistEmail', () => {
     expect(subject).toBe('Your Australian estate planning checklist')
   })
 
-  it('covers the core estate-planning items', () => {
-    for (const item of ['A valid Will', 'executor', 'Guardianship', 'Power of Attorney', 'Superannuation', 'Life insurance', 'digital assets']) {
-      expect(html).toContain(item)
+  it('covers the core items that the site actually teaches', () => {
+    for (const item of ['valid Will', 'executor', 'inherits', 'guardian', 'superannuation', 'life insurance', 'funeral', 'Family Provision', 'intestate']) {
+      expect(html.toLowerCase()).toContain(item.toLowerCase())
     }
   })
 
-  it('links to start a Will', () => {
+  it('does NOT invent topics the site does not cover', () => {
+    // The site is Will-focused — these are out of scope and must not appear.
+    expect(html).not.toMatch(/power of attorney|enduring guardian|advance care directive/i)
+  })
+
+  it('links to start a Will with a non-pushy CTA', () => {
     expect(html).toContain('https://heirloomlife.com.au/start')
     expect(html).toMatch(/Start your Will/i)
+    expect(html).toMatch(/no rush|when you're ready/i)
   })
 
   it('carries Spam Act identity + an opt-out', () => {
