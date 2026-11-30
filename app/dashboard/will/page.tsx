@@ -168,6 +168,10 @@ export default async function TheWillPage() {
               />
             )}
             <pre className="whitespace-pre-wrap font-sans text-sm text-[var(--ink)] leading-relaxed">{documentText}</pre>
+            <p className="text-xs pt-4 mt-1 border-t border-[var(--line)] leading-relaxed" style={{ color: 'var(--neutral)' }}>
+              This is a preview of your Will. The signing and attestation page — where you and
+              your two witnesses sign — is set out on the final page of your downloaded PDF.
+            </p>
           </div>
         </div>
 

@@ -10,7 +10,8 @@ describe('renderWelcomeEmail (founder welcome, step 1)', () => {
     expect(subject).toBe('Quick note from Aaron at Heirloom')
     expect(html).toContain('Hi Jane,')
     expect(html).toContain("I'm Aaron, I built Heirloom")
-    expect(html).toContain('solicitor-written checklist')
+    // No "reviewed before issue" claim — a paid Will is live immediately, no review step.
+    expect(html).not.toMatch(/solicitor-written|reviewed against a|checklist/i)
     expect(html).toContain(`href="${finishUrl}"`)
     expect(html).toContain('Continue where I left off')
     expect(html).toContain('Founder, Heirloom Life')
