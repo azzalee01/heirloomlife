@@ -1,6 +1,7 @@
 import { Resend } from 'resend'
 import { renderWillAbandonmentEmail } from './abandonment-email'
 import { renderWelcomeEmail } from './welcome-email'
+import { renderChecklistEmail } from './checklist-email'
 import type { WillProgress } from '@/app/will/new/_progress'
 
 const resend = new Resend(process.env.RESEND_API_KEY)
@@ -277,6 +278,29 @@ export async function sendWelcomeEmail(params: {
     await resend.emails.send({ from: FROM_ADDRESS, to, replyTo: LIFECYCLE_REPLY_TO, subject, html })
   } catch (err) {
     console.error(`Failed to send welcome email to ${to}:`, err)
+  }
+}
+
+// Lead-magnet delivery: sends the estate planning checklist when someone submits the
+// EmailCapture form. Fails closed on an unverified sender (never blast from resend.dev).
+// Returns whether the send succeeded so the /api/subscribe response can reflect delivery.
+export async function sendChecklistEmail(params: { to: string }): Promise<boolean> {
+  const { to } = params
+  if (!process.env.RESEND_API_KEY || !isVerifiedSender()) {
+    console.error('[checklist] not sent — missing RESEND_API_KEY or unverified sender', { to, from: FROM_ADDRESS })
+    return false
+  }
+  const { subject, html } = renderChecklistEmail({ startUrl: `${APP_URL}/start` })
+  try {
+    const { error } = await resend.emails.send({ from: FROM_ADDRESS, to, replyTo: LIFECYCLE_REPLY_TO, subject, html })
+    if (error) {
+      console.error(`[checklist] Resend error sending to ${to}:`, error)
+      return false
+    }
+    return true
+  } catch (err) {
+    console.error(`[checklist] Failed to send checklist to ${to}:`, err)
+    return false
   }
 }
 
