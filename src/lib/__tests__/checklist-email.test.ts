@@ -35,4 +35,8 @@ describe('renderChecklistEmail', () => {
     expect(html).toMatch(/not a law firm and this is not legal advice/i)
     expect(html).not.toMatch(/reviewed before issue|solicitor-written|reviewed against a/i)
   })
+
+  it('contains no em or en dashes', () => {
+    expect(html).not.toMatch(/[—–]/)
+  })
 })

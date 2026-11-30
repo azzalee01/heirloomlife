@@ -3,10 +3,10 @@
 //
 // CONTENT SOURCING: every item below is grounded in Heirloom's own /learn guides
 // (your-will, choosing-an-executor, beneficiaries, guardians, superannuation, intestacy,
-// when-to-update) and the-will / how-it-works / faq pages — nothing beyond what the site
+// when-to-update) and the-will / how-it-works / faq pages. Nothing beyond what the site
 // actually teaches. Deliberately NOT included (the site doesn't cover them): powers of
 // attorney, enduring guardians, advance care directives, digital-asset planning.
-// General information only — not legal advice (disclaimer in the footer).
+// General information only, not legal advice (disclaimer in the footer).
 
 interface ChecklistItem {
   title: string
@@ -15,11 +15,11 @@ interface ChecklistItem {
 
 const CHECKLIST: ChecklistItem[] = [
   {
-    title: 'Make a valid Will — and sign it correctly',
-    body: 'Your Will sets out who inherits, appoints the executor who carries out your wishes, and can name a guardian for young children. To be valid it must be signed by you in front of two independent witnesses (both 18 or over, neither a beneficiary nor married to one). Without a valid Will you die "intestate", and a statutory formula — not you — decides who gets what.',
+    title: 'Make a valid Will, and sign it correctly',
+    body: 'Your Will sets out who inherits, appoints the executor who carries out your wishes, and can name a guardian for young children. To be valid it must be signed by you in front of two independent witnesses (both 18 or over, neither a beneficiary nor married to one). Without a valid Will you die "intestate", and your estate is distributed according to a formula set by law, not by you.',
   },
   {
-    title: 'Choose an executor and a backup — and tell them',
+    title: 'Choose an executor and a backup, and tell them',
     body: 'Your executor administers your estate: applying for probate, paying debts, and distributing what\'s left. Name an alternate in case your first choice can\'t act, and make sure they know they\'ve been chosen and where your Will is kept.',
   },
   {
@@ -28,15 +28,15 @@ const CHECKLIST: ChecklistItem[] = [
   },
   {
     title: 'Name a guardian for children under 18',
-    body: 'Naming a guardian in your Will is a clear expression of your wishes and strong guidance to the court if both parents die. You can also leave a letter of wishes — a separate, non-binding note about how you\'d like your children raised.',
+    body: 'Naming a guardian in your Will is a clear expression of your wishes and strong guidance to the court if both parents die. You can also leave a letter of wishes. It is a separate, non-binding note about how you\'d like your children raised.',
   },
   {
     title: 'Check your superannuation nomination',
-    body: 'Super usually sits outside your Will — your fund\'s trustee decides who receives it unless you make a Binding Death Nomination directly with the fund. Lapsing nominations generally expire after about three years, so it\'s worth checking yours is current.',
+    body: 'Super usually sits outside your Will, so your fund\'s trustee decides who receives it unless you make a Binding Death Nomination directly with the fund. Lapsing nominations generally expire after about three years, so it\'s worth checking yours is current.',
   },
   {
     title: 'Confirm your life insurance beneficiaries',
-    body: 'A standalone life insurance policy is paid by the insurer directly to whoever you nominated with them — separate from your Will. Check the nomination still reflects your wishes.',
+    body: 'A standalone life insurance policy is paid by the insurer directly to whoever you nominated with them, separate from your Will. Check the nomination still reflects your wishes.',
   },
   {
     title: 'Record your funeral preferences',
@@ -47,7 +47,7 @@ const CHECKLIST: ChecklistItem[] = [
     body: 'Review your Will every three to five years. Marriage revokes an earlier Will in most Australian states; divorce revokes gifts to a former spouse; and a new child should always prompt an update.',
   },
   {
-    title: 'Store it safely — and tell someone where it is',
+    title: 'Store it safely, and tell someone where it is',
     body: 'Keep the signed original somewhere safe and make sure your executor can find it. A plan no one can locate helps no one.',
   },
 ]
@@ -71,13 +71,13 @@ export function renderChecklistEmail(params: { startUrl: string }): { subject: s
       <p style="font-family:Georgia,serif;font-style:italic;color:#2AB4AE;font-size:20px;margin:0 0 24px;">Heirloom</p>
       <h1 style="font-family:Georgia,serif;font-size:22px;color:#0E1310;margin:0 0 12px;">Your estate planning checklist</h1>
       <p style="margin:0 0 24px;color:#4A5553;font-size:14px;line-height:1.6;">
-        A plain-English guide to what you actually need in Australia — and what happens if you don't have it.
+        A plain-English guide to what you actually need in Australia, and what happens if you don't have it.
         Work through it at your own pace.
       </p>
       ${items}
       <p style="margin:24px 0 16px;color:#4A5553;font-size:13px;line-height:1.6;">
         There's no rush, and this checklist is yours to keep either way. When you're ready, a complete Will
-        takes about 15 minutes with Heirloom — drafted to your state's requirements, and yours to download.
+        takes about 15 minutes with Heirloom, drafted to your state's requirements, and yours to download.
       </p>
       <a href="${startUrl}" style="display:inline-block;padding:12px 24px;background:rgba(42,180,174,0.1);border:1px solid rgba(42,180,174,0.35);color:#163E3B;font-size:14px;font-weight:600;text-decoration:none;">
         Start your Will when you're ready &rarr;
