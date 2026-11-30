@@ -1,6 +1,6 @@
--- ⚠️ NOT YET APPLIED — pending solicitor sign-off on the exact clause wording.
--- Apply to Sydney (copbetdvhkreyzvywmmr) ONLY after sign-off, and BEFORE merging the PR, so the
--- PDF (clause_versions) and the web preview (_render.ts, updated in the same PR) stay in step.
+-- Applied to Sydney (copbetdvhkreyzvywmmr) as 20261130035637, together with the PR that updates
+-- the matching web-preview templates (_render.ts), so the PDF (clause_versions) and the preview
+-- stay in step.
 --
 -- Part 4 — Pet care (PET-01): make the care fund an express pecuniary legacy paid before the
 -- residue, subject to the survivorship rule, keeping the fall-into-residue fallback when the
