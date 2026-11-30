@@ -17,12 +17,11 @@ export const WILL_PRICE_LABEL = `$${PRICING.willAud}`
 export const UPDATES_PRICE_LABEL = `$${PRICING.updatesAudPerYear}/year`
 export const PARTNER_WILL_PRICE_LABEL = `$${PRICING.willAud - PRICING.partnerWillDiscountAud}`
 
-// Review messaging — single source used across marketing pages and the dashboard.
-// Actual process: Aaron (paralegal / final-year law student) reviews every Will against
-// a solicitor-written checklist before it is issued. Do not claim solicitor review.
+// Escalation + disclaimer messaging. Wills are generated from the guided platform and are
+// live/downloadable immediately after payment — there is no human review step, so do NOT
+// state or imply that a Will is "reviewed before issue" or checked against a checklist.
+// The platform flags complex estates for an optional, separately-requested solicitor review.
 export const REVIEW_COPY = {
-  standardShort: 'reviewed before issue',
-  standardLong: 'Every Will is reviewed by our team against a solicitor-written checklist before being issued.',
   complexLong: 'For more complex situations — business succession, blended families, overseas assets, testamentary trusts — your Vault will flag the specific areas of concern, and you can communicate directly with our partner lawyers through your Vault for a more detailed bespoke engagement.',
   notLegalAdvice: 'Heirloom Life is not a law firm and does not provide legal advice. Using Heirloom Life does not create a solicitor-client relationship.',
 } as const

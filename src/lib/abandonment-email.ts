@@ -61,7 +61,7 @@ export function renderWillAbandonmentEmail(params: {
     : `<a href="${finishUrl}" style="${buttonStyle}">Finish my Will</a>`
   const info = requiresSolicitor
     ? "Because your estate needs a solicitor, we'll prepare your Will with one rather than issue it automatically — we won't charge you to finish online."
-    : `Your Will is ${priceLabel}. Every Will is checked against a solicitor-written checklist before it's issued.`
+    : `Your Will is ${priceLabel}. It takes about 15 minutes to finish.`
 
   const html = `
     <div style="font-family:-apple-system,'DM Sans',sans-serif;max-width:480px;margin:0 auto;padding:32px 24px;">

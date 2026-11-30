@@ -39,9 +39,9 @@ const FACTS: { label: string; heading: string; body: string }[] = [
     body: 'Over 60% of Australians haven\'t made one. If you pass without a Will, the state decides who gets what — regardless of your wishes.',
   },
   {
-    label: 'Checklist review',
-    heading: 'Every Heirloom Will is reviewed before issue.',
-    body: 'Every Will is reviewed against a solicitor-written checklist before being issued — included, not optional. Complex situations are flagged and escalated automatically.',
+    label: 'Flagged if complex',
+    heading: 'Complex estates are flagged, not guessed.',
+    body: 'Heirloom flags situations that need a solicitor — business succession, trusts, blended families — and escalates them, rather than issuing a document that doesn\'t fit.',
   },
   {
     label: 'Stays current',

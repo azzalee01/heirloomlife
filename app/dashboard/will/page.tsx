@@ -65,8 +65,8 @@ export default async function TheWillPage() {
     )
   }
 
-  // First time a paid user arrives with a draft will — finalise it now.
-  // completeWill sets status to pending_review and kicks off solicitor review.
+  // First time a paid user arrives with a draft will — finalise it now. The Will is live and
+  // downloadable immediately; completeWill records the submission (no human review step).
   if (hasPaidForWill && will.status === 'draft') {
     try { await completeWill(will.id) } catch { /* non-blocking */ }
   }
