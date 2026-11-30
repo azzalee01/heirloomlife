@@ -70,14 +70,13 @@ export default function PricingPage() {
                 $0
               </p>
               <p style={{ fontSize: '.95rem', color: 'var(--mkt-stone)', marginBottom: '.3rem' }}>Free to draft. No account required to start.</p>
-              <p style={{ fontSize: '.85rem', color: 'var(--teal-deep)', fontWeight: 600, marginBottom: '.3rem' }}>Pay ${PRICING.willAud} to download  - reviewed before issue.</p>
+              <p style={{ fontSize: '.85rem', color: 'var(--teal-deep)', fontWeight: 600, marginBottom: '.3rem' }}>Pay ${PRICING.willAud} to download.</p>
               <p style={{ fontSize: '.8rem', color: 'var(--mkt-stone-soft)', marginBottom: '1.5rem' }}>Partner discount: ${PRICING.willAud - PRICING.partnerWillDiscountAud} when your partner shares their link with you.</p>
 
               <ul style={{ display: 'flex', flexDirection: 'column', gap: '.75rem', listStyle: 'none', padding: 0, margin: '0 0 2rem' }}>
                 {[
                   'Guided questionnaire',
                   'Drafted to NSW legal requirements (Succession Act 2006)',
-                  'Reviewed against a solicitor-written checklist before issue',
                   'Your Will, permanently downloadable',
                   'One remote signing session included (NSW)',
                   'Witnessing guidance (remote AV witnessing in NSW — print-and-sign in all other states)',
@@ -201,7 +200,7 @@ export default function PricingPage() {
             },
             {
               q: 'What if my situation is complex?',
-              a: 'Complete the questionnaire and your Vault will flag the specific areas of concern. Your Will is reviewed against a solicitor-written checklist before being issued. For situations that need a more detailed bespoke engagement, you can communicate directly with our partner lawyers through your Vault. For estates too complex for a template Will entirely, we can refer you to a solicitor for a bespoke engagement.',
+              a: 'Complete the questionnaire and your Vault will flag the specific areas of concern. For situations that need a more detailed bespoke engagement, you can communicate directly with our partner lawyers through your Vault. For estates too complex for a template Will entirely, we can refer you to a solicitor for a bespoke engagement.',
             },
           ].map((item) => (
             <details
@@ -225,7 +224,7 @@ export default function PricingPage() {
       <section style={{ paddingBlock: '3rem', background: 'var(--mkt-surface)', borderTop: '1px solid var(--mkt-line)' }}>
         <div className="md:px-10" style={{ ...W, maxWidth: 720 }}>
           <p style={{ fontSize: '.78rem', lineHeight: 1.7, color: 'var(--mkt-stone-soft)' }}>
-            Heirloom Life provides a platform for you to prepare your own Will. We are not a law firm and this is not legal advice. Every Will is reviewed against a solicitor-written checklist before being issued — this review checks for document compliance and drafting standards, not the suitability of your instructions for your individual circumstances. If your situation involves factors like overseas assets, business ownership, or a blended family, we strongly recommend a bespoke Will prepared by a solicitor.
+            Heirloom Life provides a platform for you to prepare your own Will. We are not a law firm and this is not legal advice. Heirloom Life does not check the suitability of your instructions for your individual circumstances. If your situation involves factors like overseas assets, business ownership, or a blended family, we strongly recommend a bespoke Will prepared by a solicitor.
           </p>
         </div>
       </section>

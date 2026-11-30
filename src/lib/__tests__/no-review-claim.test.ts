@@ -8,7 +8,7 @@
  * NOT covered here.)
  */
 import { describe, it, expect } from 'vitest'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
 const read = (p: string) => readFileSync(join(process.cwd(), p), 'utf8')
@@ -63,5 +63,39 @@ describe('no "reviewed before issue" claim on product/email surfaces', () => {
   it('the dashboard Overview no longer tells paid users their Will is being checked/released', () => {
     const src = read('app/dashboard/page.tsx')
     expect(src).not.toMatch(/checking your Will before it is released/i)
+  })
+})
+
+// Marketing surfaces — scanned recursively so a future file that reintroduces the claim is
+// caught too. The legitimate "estate planning checklist" lead magnet and life-change task
+// checklists don't match the FORBIDDEN patterns (which require the review/"before issued" shape).
+function tsxFilesUnder(dir: string): string[] {
+  return readdirSync(join(process.cwd(), dir), { recursive: true })
+    .map(String)
+    .filter((f) => f.endsWith('.tsx') || f.endsWith('.ts'))
+    .map((f) => join(dir, f))
+}
+
+describe('no "reviewed before issue" claim on marketing surfaces', () => {
+  const files = [
+    ...tsxFilesUnder('app/(marketing)'),
+    ...tsxFilesUnder('components/marketing'),
+    'app/page.tsx',
+    'app/pricing/page.tsx',
+    'app/waitlist/page.tsx',
+  ]
+  for (const f of files) {
+    it(`${f} makes no review claim`, () => {
+      const src = read(f)
+      for (const re of FORBIDDEN) {
+        expect(src, `${f} must not match ${re}`).not.toMatch(re)
+      }
+    })
+  }
+
+  it('the homepage no longer offers a guided call', () => {
+    const src = read('app/page.tsx')
+    expect(src).not.toMatch(/Book a guided call/i)
+    expect(src).not.toMatch(/href="\/book"/)
   })
 })

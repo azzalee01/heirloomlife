@@ -212,7 +212,7 @@ export default function NewHomePage() {
               <Pill variant="quiet">The Will</Pill>
               <h3 style={{ fontSize: '1.4rem', fontWeight: 500, letterSpacing: '-.015em', color: 'var(--mkt-ink-text)', margin: '1rem 0 .75rem' }}>Name who gets your property.</h3>
               <p style={{ fontSize: '.92rem', lineHeight: 1.6, color: 'var(--mkt-stone)', maxWidth: '26rem' }}>
-                Your Will names who inherits your home and other assets, who carries out your wishes, and how any outstanding mortgage is handled. Drafted in plain English and reviewed against a solicitor-written checklist before issue.
+                Your Will names who inherits your home and other assets, who carries out your wishes, and how any outstanding mortgage is handled. Drafted in plain English.
               </p>
               <div style={{ marginTop: '2rem', display: 'flex', flexDirection: 'column', gap: '.6rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', padding: '.85rem 1rem', borderRadius: 8, background: 'var(--mkt-surface-2)', border: '1px solid var(--mkt-line)', fontSize: '.82rem' }}>
@@ -224,7 +224,7 @@ export default function NewHomePage() {
               </div>
             </div>
             {[
-              { tag: 'Reviewed before issue', h: 'Reviewed before issue.', p: 'Every Will is checked against a solicitor-written checklist. Complex situations are flagged and escalated before anything is issued.' },
+              { tag: 'Flagged if complex', h: 'Complex estates are flagged, not guessed.', p: "Situations that need a solicitor — business succession, trusts, blended families — are flagged in your Vault, where you can reach our partner lawyers directly, rather than issuing a template that doesn't fit." },
               { tag: 'Living Vault', h: 'Update it as life changes.', p: 'New property, new relationship, new child — your Will lives in your Heirloom Vault and can be updated whenever you need to.' },
             ].map(card => (
               <div key={card.tag} style={{ borderRadius: 14, background: '#fff', padding: '2rem', border: '1px solid var(--mkt-line)', position: 'relative', overflow: 'hidden' }}>

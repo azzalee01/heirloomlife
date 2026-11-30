@@ -115,12 +115,6 @@ export default function HomePage() {
       {/* ─── JOURNEY LINE ─────────────────────────────────────────────────── */}
       <section style={{ background: 'var(--mkt-surface)', borderTop: '1px solid var(--mkt-line)', paddingBlock: '5.5rem', overflow: 'hidden' }}>
         <JourneyLine />
-        <div style={{ ...W, marginTop: '3.5rem', textAlign: 'center' }}>
-          <p style={{ margin: '0 0 1.25rem', fontSize: '.95rem', color: 'var(--mkt-stone)' }}>
-            Not sure where your situation fits? Talk it through with us.
-          </p>
-          <Link href="/book" className="mkt-btn-ghost-l">Book a guided call</Link>
-        </div>
       </section>
 
       {/* ─── PLATFORM DEMO ────────────────────────────────────────────────── */}
@@ -149,7 +143,7 @@ export default function HomePage() {
           <div>
             <span style={SECTION_LABEL}>The Will</span>
             <H2>Not a document you sign once<br/>and hope you never think about again.</H2>
-            <Sub>Most Wills are static PDFs, filed away and forgotten until it&#8217;s too late to matter. Yours lives in your Vault — readable in plain English, versioned every time your life moves forward, and reviewed against a solicitor-written checklist before being issued.</Sub>
+            <Sub>Most Wills are static PDFs, filed away and forgotten until it&#8217;s too late to matter. Yours lives in your Vault — readable in plain English and versioned every time your life moves forward.</Sub>
             <div style={{ marginTop: '2rem', display: 'flex', gap: '.9rem', flexWrap: 'wrap' }}>
               <Link href="/start" className="mkt-btn-ink-l">
                 Start your Will
@@ -279,7 +273,7 @@ export default function HomePage() {
               </div>
             </div>
             {[
-              { tag: 'Checklist Review', h: 'Reviewed before issue, with escalation available.', p: 'Every Will is reviewed against a solicitor-written checklist before being issued. Complex flags  -  business succession, trusts, blended families  -  are surfaced in your Vault, where you can reach our partner lawyers directly.' },
+              { tag: 'Flagged if complex', h: 'Complex estates are flagged, not guessed.', p: 'Complex flags  -  business succession, trusts, blended families  -  are surfaced in your Vault, where you can reach our partner lawyers directly rather than rely on a template that doesn\'t fit.' },
               { tag: 'Document Storage', h: 'Everything in one place, always up to date.', p: "Your Will, asset register, and notes stored securely in your Vault  -  organised and up to date so you can brief your executor on where everything lives." },
             ].map(card => (
               <div key={card.tag} style={{ borderRadius: 14, background: '#fff', padding: '2rem', border: '1px solid var(--mkt-line)', position: 'relative', overflow: 'hidden' }}>
@@ -312,21 +306,6 @@ export default function HomePage() {
             <Link href="/pricing" className="mkt-btn-ink-m">View pricing</Link>
           </div>
         </Reveal>
-      </section>
-
-      {/* ─── GUIDED CALL BAND ─────────────────────────────────────────────── */}
-      <section style={{ borderTop: '1px solid var(--mkt-line)', background: '#fff' }}>
-        <div className="md:px-10 md:flex-row md:items-center md:justify-between" style={{ ...W, display: 'flex', flexDirection: 'column', gap: '1.5rem', paddingBlock: '2.2rem' }}>
-          <div>
-            <p style={{ ...SECTION_LABEL, marginBottom: '.4rem' }}>Guided call</p>
-            <h2 style={{ fontSize: 'clamp(1.4rem, 2vw, 1.9rem)', fontWeight: 500, letterSpacing: '-.02em', maxWidth: '32rem', margin: 0, color: 'var(--mkt-ink-text)' }}>
-              Prefer to talk it through? We&rsquo;ll walk you through your Will on video.
-            </h2>
-          </div>
-          <Link href="/book" className="mkt-btn-ink-m" style={{ flexShrink: 0 }}>
-            Book a guided call
-          </Link>
-        </div>
       </section>
 
       <MarketingFooter />

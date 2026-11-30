@@ -53,13 +53,12 @@ const HOW_IT_WORKS = [
   {
     n: '03',
     heading: 'Heirloom delivers the service',
-    body: 'We guide employees through the process, review their Will against a solicitor-written checklist before issue, and support them if their situation needs more than our platform can handle.',
+    body: 'We guide employees through the process and support them if their situation needs more than our platform can handle.',
   },
 ]
 
 const INCLUDED = [
   'Guided Will preparation — seven steps, around 15–20 minutes',
-  'Reviewed against a solicitor-written checklist before issue',
   'Signing guidance: remote video witnessing in NSW, print-and-sign elsewhere',
   'Living Vault — secure document storage and estate organisation',
   'Escalation pathway: complex situations referred to our partner lawyers',
@@ -402,7 +401,7 @@ export default function ForEmployersPage() {
           </div>
 
           <p style={{ marginTop: '1.5rem', fontSize: '.8rem', color: 'var(--mkt-stone)' }}>
-            All packages include full Heirloom access for each Will — guided preparation, review, signing guidance, and Living Vault. Employees retain access after leaving the organisation.
+            All packages include full Heirloom access for each Will — guided preparation, signing guidance, and Living Vault. Employees retain access after leaving the organisation.
           </p>
         </div>
       </section>

@@ -84,7 +84,7 @@ export function FinalCTA() {
             className="mt-8 text-xs tracking-wide"
             style={{ color: '#2E4E4C' }}
           >
-            No subscription required · Reviewed before issue · Secure Australian storage
+            No subscription required · Secure Australian storage
           </motion.p>
 
         </div>
