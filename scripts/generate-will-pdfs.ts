@@ -33,7 +33,7 @@ const blankTriage   = { hasBusinessInterest: false, hasBlendedFamily: false, has
 
 // ── Test profiles ─────────────────────────────────────────────────────────────
 
-const profiles: { label: string; name: string; formData: WillFormData }[] = [
+export const profiles: { label: string; name: string; formData: WillFormData }[] = [
 
   // 1. Married, no children, simple
   {
@@ -321,4 +321,8 @@ async function main() {
   console.log('\nDone.\n')
 }
 
-main().catch(err => { console.error(err); process.exit(1) })
+// Only run when invoked directly — importing `profiles` from another script must not
+// trigger the DB-backed render (e.g. the DB-free typography verifier).
+if (process.argv[1] && import.meta.url === `file://${process.argv[1]}`) {
+  main().catch(err => { console.error(err); process.exit(1) })
+}
