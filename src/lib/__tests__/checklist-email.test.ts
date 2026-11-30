@@ -39,4 +39,10 @@ describe('renderChecklistEmail', () => {
   it('contains no em or en dashes', () => {
     expect(html).not.toMatch(/[—–]/)
   })
+
+  it('reads as a personal note from the founder', () => {
+    expect(html).toMatch(/I'm Aaron, and I built Heirloom/)
+    expect(html).toMatch(/Founder, Heirloom Life/)
+    expect(html).toMatch(/reply to this email/i)
+  })
 })
