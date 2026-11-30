@@ -119,12 +119,16 @@ function buildResidueDispositionText(formData: WillFormData): string {
 
   const survivorshipDays = formData.survivorshipDays || '30'
 
+  // The relationship / ABN qualifier is shown once, on the first mention (the gift itself).
+  // The substitution clause refers to the beneficiary by bare name to avoid repeating it,
+  // e.g. "50% to Pat Partner (Spouse); if Pat Partner does not survive me, then to …".
+
   // Single beneficiary at 100% — render in natural language without a percentage list
   if (all.length === 1 && parseFloat(all[0].pct) === 100) {
     const b = all[0]
     let s = `to ${b.label} absolutely`
     if (b.sub) {
-      s += `. If ${b.label} does not survive me by ${survivorshipDays} days, that share passes instead to ${resolveSubstituteBeneficiaryText(b.sub, b.name)}`
+      s += `. If ${b.name} does not survive me by ${survivorshipDays} days, that share passes instead to ${resolveSubstituteBeneficiaryText(b.sub, b.name)}`
     }
     return s
   }
@@ -133,7 +137,7 @@ function buildResidueDispositionText(formData: WillFormData): string {
   const lines = all.map((b) => {
     let line = `  - ${b.pct}% to ${b.label}`
     if (b.sub) {
-      line += `; if ${b.label} does not survive me by ${survivorshipDays} days, that share passes instead to ${resolveSubstituteBeneficiaryText(b.sub, b.name)}`
+      line += `; if ${b.name} does not survive me by ${survivorshipDays} days, that share passes instead to ${resolveSubstituteBeneficiaryText(b.sub, b.name)}`
     }
     return line
   })
