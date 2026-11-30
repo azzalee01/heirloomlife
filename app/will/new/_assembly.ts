@@ -1,6 +1,6 @@
 import { supabaseAdmin } from '@/src/lib/supabase-server'
 import type { WillFormData } from './_types'
-import { resolveSubstituteBeneficiaryText, formatCurrency, formatAmountDigits, computeRequiresDelayedVestingTrust } from './_types'
+import { resolveSubstituteBeneficiaryText, formatCurrency, formatAmountDigits, computeRequiresDelayedVestingTrust, normalizePetDescription } from './_types'
 import { validateWillForGeneration, validateRenderedText } from './_validate'
 import { assessComplexityFlags, maxSeverity } from './_complexity'
 import { clauseJurisdictionForState, findNswStatuteCitations, type ClauseJurisdiction } from './_jurisdiction'
@@ -297,13 +297,20 @@ function selectClauses(formData: WillFormData): ClauseInstance[] {
   // ── 11. Pet care ──────────────────────────────────────────────────────────
   if (formData.petCare.hasPets === 'yes') {
     const pc = formData.petCare
+    const petSpecies = normalizePetDescription(pc.petDescription)
+    // pet_label folds the (optional) pet name into the species, so the clause reads
+    // "my golden retriever (Maisie)" or just "my golden retriever" when unnamed.
+    // Both the legacy vars and the new pet_label are sent so the clause renders correctly
+    // whether or not the PET-01 wording migration has been applied yet.
+    const petLabel = pc.petName ? `${petSpecies} (${pc.petName})` : petSpecies
     instances.push({
       code: 'PET-01',
       heading: `${++clauseNo}. CARE OF PETS`,
       vars: {
         pet_guardian_name: pc.caregiverName,
-        pet_description: pc.petDescription,
+        pet_description: petSpecies,
         pet_name: pc.petName,
+        pet_label: petLabel,
         pet_care_amount: formatAmountDigits(pc.careFundAmount || '0'),
       },
     })

@@ -342,6 +342,31 @@ export function formatCurrency(amount: string | number): string {
     return '$' + formatAmountDigits(amount)
 }
 
+// Proper-noun tokens in a pet/breed description that keep their capital — nationalities,
+// places and people. Everything else is lower-cased for consistent mid-sentence rendering.
+// Lower-cased keys; matched case-insensitively. This list is a judgement call and can be
+// extended as needed (reviewed alongside the pet clause wording).
+const PET_PROPER_NOUNS = new Set<string>([
+    'german', 'australian', 'french', 'english', 'irish', 'scottish', 'welsh', 'siberian',
+    'alaskan', 'tibetan', 'afghan', 'chinese', 'japanese', 'portuguese', 'bernese', 'maltese',
+    'labrador', 'dalmatian', 'rottweiler', 'pomeranian', 'chihuahua', 'newfoundland',
+    'yorkshire', 'staffordshire', 'jack', 'russell', 'cavalier', 'pekingese', 'havanese',
+    'samoyed', 'doberman', 'dobermann', 'rhodesian', 'anatolian', 'weimaraner', 'persian',
+    'siamese', 'burmese', 'abyssinian', 'himalayan', 'balinese',
+])
+
+/**
+ * Normalises a free-text pet/species description for consistent rendering in the Will:
+ * trims and lower-cases the whole string, then restores the capital on proper-noun tokens.
+ * e.g. "Golden Retriever" → "golden retriever", "LABRADOR" → "Labrador",
+ * "german shepherd" → "German shepherd". Empty input returns empty.
+ */
+export function normalizePetDescription(desc: string | null | undefined): string {
+    const s = (desc ?? '').trim().toLowerCase()
+    if (!s) return s
+    return s.replace(/[a-z]+/g, (w) => (PET_PROPER_NOUNS.has(w) ? w.charAt(0).toUpperCase() + w.slice(1) : w))
+}
+
 // Relationship labels that indicate a CURRENT spousal/partner relationship.
 // Case-insensitive matching is applied at validation time (toLowerCase before lookup).
 export const SPOUSAL_RELATIONSHIP_LABELS = new Set([
